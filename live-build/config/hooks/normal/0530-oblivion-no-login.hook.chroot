@@ -1,0 +1,7 @@
+#!/bin/sh
+# Live image: no login screen. getty logs the live user in on tty1 and
+# /etc/profile.d/oblivion-autostart.sh starts the command center, so SDDM is switched off.
+set -e
+systemctl disable sddm.service >/dev/null 2>&1 || true
+rm -f /etc/systemd/system/display-manager.service
+systemctl mask sddm.service >/dev/null 2>&1 || ln -sf /dev/null /etc/systemd/system/sddm.service

@@ -13,6 +13,8 @@
 | Terminal shows nothing | Check `terminal.shell` in Settings; the default is your login shell, falling back to `/bin/bash` |
 | AI says provider failed and gives an offline answer | Provider unreachable or key missing. Check Settings → AI, the base URL, and that the key file is mode 0600 |
 | "Text to speech unavailable" | Install `espeak-ng` |
+| Live USB shows a login screen | The image predates automatic login: use `user` / `live`, or rebuild the ISO |
+| Live USB stops at a text console | The command center did not start. See `~/.oblivion-xsession.log`, then run `startx /usr/bin/oblivion-session` |
 | SDDM shows the default theme | `/etc/sddm.conf.d/oblivion.conf` missing or theme not in `/usr/share/sddm/themes/oblivion` |
 | Boot splash missing | `sudo plymouth-set-default-theme -R oblivion`, and `splash` on the kernel command line |
 | `check-build.sh`: deb.debian.org not reachable | Network or proxy blocks the mirror; set `MIRROR=` to a reachable Debian mirror |

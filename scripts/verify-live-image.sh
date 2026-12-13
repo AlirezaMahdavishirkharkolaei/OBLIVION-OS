@@ -29,7 +29,8 @@ if command -v unsquashfs >/dev/null && [ -f "$TMP/fs.squashfs" ]; then
   for p in /opt/oblivion-os/backend/app.py /opt/oblivion-os/frontend/qml/main.qml /usr/bin/oblivion \
            /usr/bin/oblivion-session /usr/share/xsessions/oblivion.desktop \
            /usr/share/sddm/themes/oblivion/Main.qml /usr/share/plymouth/themes/oblivion/oblivion.script \
-           /etc/sddm.conf.d/oblivion.conf /usr/bin/sddm /usr/bin/startplasma-x11 /usr/bin/nmap; do
+           /etc/sddm.conf.d/oblivion.conf /usr/bin/sddm /usr/bin/startx \
+           /etc/profile.d/oblivion-autostart.sh /etc/systemd/system/getty@tty1.service.d/oblivion-autologin.conf /usr/bin/startplasma-x11 /usr/bin/nmap; do
     grep -q "squashfs-root$p\$" "$TMP/fs.txt" && ok "$p" || bad "$p missing from root filesystem"
   done
   grep -q 'squashfs-root/usr/lib/python3/dist-packages/PySide6' "$TMP/fs.txt" && ok "PySide6 installed" || bad "PySide6 missing"
@@ -56,17 +57,17 @@ if [ "$MODE" = "--boot" ]; then
   booted=0
   for _ in $(seq 1 $((timeout_s/10))); do
     sleep 10
-    if grep -qE 'Started sddm.service|Started .*Simple Desktop Display Manager' "$log" 2>/dev/null; then
+    if grep -qE 'Started getty@tty1.service|Started .*Getty on tty1' "$log" 2>/dev/null; then
       booted=1; sleep 45
-      # Save what the screen shows (greeter or command center) for a human to look at.
+      # Save what the screen shows (should be the command center, no login screen) for a human to look at.
       command -v socat >/dev/null && echo "screendump ${SHOT:-oblivion-boot.ppm}" | socat - UNIX-CONNECT:"$TMP/mon.sock" >/dev/null 2>&1
       break
     fi
     kill -0 $qpid 2>/dev/null || break
   done
   kill $qpid 2>/dev/null; wait $qpid 2>/dev/null
-  if [ $booted = 1 ]; then ok "booted to SDDM in QEMU ($accel)"
-  else bad "did not reach SDDM within ${timeout_s}s (serial log tail below)"; tail -20 "$log" 2>/dev/null; fi
+  if [ $booted = 1 ]; then ok "booted to the tty1 autologin in QEMU ($accel)"
+  else bad "did not reach the tty1 autologin within ${timeout_s}s (serial log tail below)"; tail -20 "$log" 2>/dev/null; fi
   cp "$log" "${SERIAL_LOG:-oblivion-boot-serial.log}" 2>/dev/null || true
 fi
 

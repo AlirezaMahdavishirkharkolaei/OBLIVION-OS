@@ -1,10 +1,15 @@
 #!/bin/sh
 # X11 session: KWin window manager + OBLIVION command center (fullscreen).
-# Selected from the SDDM session menu as "OBLIVION Command Center".
+# Started by startx after the automatic tty1 login on the live USB, or chosen in SDDM
+# as "OBLIVION Command Center" on installed systems.
 export XDG_CURRENT_DESKTOP=KDE
 export XDG_SESSION_DESKTOP=oblivion
 export KDE_FULL_SESSION=true
 export QT_QPA_PLATFORMTHEME=kde
+export XDG_SESSION_TYPE=x11
+# Let D-Bus/systemd user services (polkit agent, NetworkManager applet) find this display.
+command -v dbus-update-activation-environment >/dev/null 2>&1 && \
+    dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE >/dev/null 2>&1
 if command -v kwin_x11 >/dev/null 2>&1; then
     kwin_x11 --replace >/dev/null 2>&1 &
 elif command -v kwin >/dev/null 2>&1; then
