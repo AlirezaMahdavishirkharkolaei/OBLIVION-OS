@@ -146,6 +146,7 @@ def build(job_id: str, path: str = "", rules: str = "") -> tuple[bool, list[str]
         return False, "ClamAV has no signature database yet. Connect to the internet and run: sudo freshclam", ""
     outdir = ""
     if "{outdir}" in job.args:
+        paths.state_dir().mkdir(parents=True, exist_ok=True)
         outdir = tempfile.mkdtemp(prefix=f"nyxor-{job.id}-", dir=str(paths.state_dir()))
     argv = [a.replace("{path}", norm).replace("{rules}", rules_path).replace("{outdir}", outdir) for a in job.args]
     argv[0] = proc.which(argv[0]) or tool.path

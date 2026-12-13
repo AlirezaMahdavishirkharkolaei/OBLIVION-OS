@@ -1,4 +1,5 @@
 """Qt-level integration tests for the QML bridges (offscreen platform)."""
+import os
 import shutil
 
 import pytest
@@ -148,3 +149,35 @@ def test_blueteam_bridge_runs_job_and_records_it(env, tmp_path):
     r = wait_for(b.finished, 60000)
     assert r and r[0]["level"] == "warning" and "Reverse_Shell" in r[0]["output"]
     assert any(s["tool"] == "blue:yara-scan" for s in db.scans(10))
+
+
+@pytest.mark.skipif(not shutil.which("nmap"), reason="nmap not installed")
+def test_nmap_scan_stores_structured_results(env):
+    import json
+    from backend.services.domain_bridges import PentestBridge
+    cfg, db = env
+    p = PentestBridge(db, cfg)
+    assert p.start("nmap-ping", "127.0.0.1", "", "tester", "own machine", "I AM AUTHORIZED") == ""
+    sid, code = wait_for(p.finished, 60000)
+    data = json.loads(db.scan(sid)["data"])
+    assert data["nmap"]["hosts"][0]["address"] == "127.0.0.1"
+
+
+def test_analysis_bridge_end_to_end(env, tmp_path):
+    import json
+    from backend.services.domain_bridges import AnalysisBridge
+    from backend.analysis import parsers
+    from tests.test_analysis import NMAP_XML
+    cfg, db = env
+    sid = db.add_scan(tool="nmap", profile="nmap-top100", target="10.0.0.5", authorized_by="tester",
+                      exit_code=0, duration=1.0, output="", data=json.dumps({"nmap": parsers.parse_nmap_xml(NMAP_XML)}))
+    b = AnalysisBridge(db, cfg)
+    src = b.sources()
+    assert src and src[0]["id"] == sid and src[0]["kind"] == "nmap"
+    b.analyze([sid], "", False)
+    wait_for(b.changed, 30000)
+    r = b.result
+    assert r["findings"] and any("telnet" in f["title"].lower() for f in r["findings"])
+    for fmt in ("html", "pdf"):
+        path = b.exportReport(fmt, "Lab")
+        assert not path.startswith("Error") and os.path.getsize(path) > 1000

@@ -25,12 +25,12 @@ from .core.logging_setup import setup_logging
 from .services.app_bridge import AppBridge, VERSION
 from .services.monitor_bridge import MonitorBridge
 from .services.terminal_bridge import TerminalBridge
-from .services.domain_bridges import (AIBridge, AppsBridge, BlueTeamBridge, FilesBridge, ForensicsBridge, NetworkBridge,
+from .services.domain_bridges import (AIBridge, AnalysisBridge, AppsBridge, BlueTeamBridge, FilesBridge, ForensicsBridge, NetworkBridge,
                                       PentestBridge, SecurityBridge)
 
 log = logging.getLogger("nyxor")
 
-SCREENS = ["desktop", "terminal", "files", "network", "security", "pentest", "forensics",
+SCREENS = ["desktop", "terminal", "files", "network", "security", "pentest", "analysis", "forensics",
            "monitor", "assistant", "apps", "settings"]
 
 
@@ -109,6 +109,7 @@ def main(argv=None) -> int:
     bridges["Security"] = SecurityBridge(db)
     bridges["Pentest"] = PentestBridge(db, config)
     bridges["BlueTeam"] = BlueTeamBridge(db)
+    bridges["Analysis"] = AnalysisBridge(db, config)
     bridges["Forensics"] = ForensicsBridge(db)
     bridges["Files"] = FilesBridge()
     bridges["Apps"] = AppsBridge(db, config)
@@ -182,6 +183,8 @@ def main(argv=None) -> int:
     app.processEvents()
     bridges["Terminal"].shutdown()
     bridges["AI"].shutdown()
+    from .ai.llm import LocalLLM
+    LocalLLM.instance().stop()
     db.add_event("info", "system", "NYXOR shut down")
     if errors:
         log.warning("QML warnings during run:\n%s", "\n".join(errors[:50]))

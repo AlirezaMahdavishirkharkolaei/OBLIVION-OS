@@ -44,7 +44,7 @@ ApplicationWindow {
     // ------------------------------------------------------------ navigation
     readonly property var screenFiles: ({
         desktop: "screens/DesktopHome.qml", terminal: "screens/TerminalScreen.qml", files: "screens/FilesScreen.qml",
-        network: "screens/NetworkScreen.qml", security: "screens/SecurityScreen.qml", pentest: "screens/PentestScreen.qml",
+        network: "screens/NetworkScreen.qml", security: "screens/SecurityScreen.qml", pentest: "screens/PentestScreen.qml", analysis: "screens/AnalysisScreen.qml",
         forensics: "screens/ForensicsScreen.qml", monitor: "screens/MonitorScreen.qml", assistant: "screens/AssistantScreen.qml",
         apps: "screens/AppsScreen.qml", settings: "screens/SettingsScreen.qml"
     })
@@ -77,6 +77,7 @@ ApplicationWindow {
 
     Shortcut { sequence: "F11"; onActivated: win.visibility = (win.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen) }
     Shortcut { sequence: "Ctrl+Alt+L"; onActivated: win.phase = "lock" }
+    Shortcut { sequence: "Ctrl+Shift+A"; onActivated: win.navigate("analysis") }
     Shortcut { sequence: "Ctrl+`"; onActivated: { win.terminalMinimized = !win.terminalMinimized; if (!win.terminalMinimized) bottomTerminal.focusTerminal() } }
     Repeater {
         model: ["terminal", "files", "network", "security", "pentest", "forensics", "monitor", "assistant", "apps", "settings"]

@@ -65,6 +65,9 @@ class Database:
         self._conn.row_factory = sqlite3.Row
         with self._lock:
             self._conn.executescript(SCHEMA)
+            cols = {r[1] for r in self._conn.execute("PRAGMA table_info(scans)")}
+            if "data" not in cols:      # structured results (JSON), added in 0.3
+                self._conn.execute("ALTER TABLE scans ADD COLUMN data TEXT")
             self._conn.commit()
         try:
             self.path.chmod(0o600)
@@ -95,10 +98,11 @@ class Database:
 
     def add_scan(self, **kw: Any) -> int:
         return self.execute(
-            "INSERT INTO scans (ts, tool, profile, target, authorized_by, exit_code, duration, output)"
-            " VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT INTO scans (ts, tool, profile, target, authorized_by, exit_code, duration, output, data)"
+            " VALUES (?,?,?,?,?,?,?,?,?)",
             (time.time(), kw["tool"], kw["profile"], kw["target"], kw["authorized_by"],
-             kw.get("exit_code"), kw.get("duration"), (kw.get("output") or "")[:500_000]),
+             kw.get("exit_code"), kw.get("duration"), (kw.get("output") or "")[:500_000],
+             kw.get("data")),
         )
 
     def scans(self, limit: int = 50) -> list[dict]:

@@ -242,7 +242,8 @@ class PentestBridge(QObject):
             return argv
         self._buf = []
         self._meta = {"tool": pt.get_profile(profile_id).tool, "profile": profile_id, "target": target,
-                      "authorized_by": f"{operator.strip()} - {scope.strip()}"[:300], "start": time.monotonic()}
+                      "authorized_by": f"{operator.strip()} - {scope.strip()}"[:300], "start": time.monotonic(),
+                      "xmlout": argv[argv.index("-oX") + 1] if "-oX" in argv else ""}
         self._db.add_event("warning", "pentest", f"Authorized {profile_id} started against {target} by {operator.strip()}")
         p = QProcess(self)
         p.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
@@ -269,9 +270,21 @@ class PentestBridge(QObject):
 
     def _on_done(self, p, code):
         out = "".join(self._buf)
+        data = None
+        try:   # structured results for analysis (nmap XML / nikto findings)
+            from ..analysis import parsers
+            import json as _json
+            xml = self._meta.get("xmlout")
+            if xml and os.path.exists(xml):
+                data = _json.dumps({"nmap": parsers.parse_nmap_xml(Path(xml).read_text(errors="replace"))})
+                os.unlink(xml)
+            elif self._meta["tool"] == "nikto":
+                data = _json.dumps({"nikto": parsers.parse_nikto_text(out)})
+        except Exception:
+            log.exception("could not parse structured scan output")
         sid = self._db.add_scan(tool=self._meta["tool"], profile=self._meta["profile"], target=self._meta["target"],
                                 authorized_by=self._meta["authorized_by"], exit_code=code,
-                                duration=time.monotonic() - self._meta["start"], output=out)
+                                duration=time.monotonic() - self._meta["start"], output=out, data=data)
         self._db.add_event("info", "pentest", f"Scan #{sid} finished (exit {code})")
         self._proc = None
         p.deleteLater()
@@ -395,9 +408,15 @@ class BlueTeamBridge(QObject):
 
     def _on_done(self, p, code):
         res = bt.summarize(self._meta["job"], "".join(self._buf), code, self._meta.get("outdir", ""))
+        data = None
+        eve = Path(self._meta.get("outdir") or "/nonexistent") / "eve.json"
+        if eve.exists():
+            from ..analysis import parsers
+            import json as _json
+            data = _json.dumps({"alerts": parsers.parse_suricata_eve(eve.read_text(errors="replace"))})
         sid = self._db.add_scan(tool="blue:" + self._meta["job"], profile=self._meta["job"], target=self._meta["target"],
                                 authorized_by="local defensive check", exit_code=code,
-                                duration=time.monotonic() - self._meta["start"], output=res["output"])
+                                duration=time.monotonic() - self._meta["start"], output=res["output"], data=data)
         sev = {"ok": "ok", "warning": "warning", "critical": "critical"}.get(res["level"], "info")
         self._db.add_event(sev, "blueteam", f"{self._meta['job']}: {res['headline']}")
         self._proc = None
@@ -410,6 +429,128 @@ class BlueTeamBridge(QObject):
         if self._proc:
             self._proc.terminate()
             QTimer.singleShot(3000, lambda: self._proc.kill() if self._proc else None)
+
+
+# ============================================================ ANALYSIS
+class AnalysisBridge(QObject):
+    """Risk analysis over structured scan results, captures and logs; reports; model status."""
+    changed = Signal()
+    busyChanged = Signal()
+    llmChanged = Signal()
+
+    def __init__(self, db, config):
+        super().__init__()
+        self._db, self._config = db, config
+        from ..analysis import store
+        self._result = store.load() or {}
+        self._busy = False
+
+    @Property(bool, notify=busyChanged)
+    def busy(self):
+        return self._busy
+
+    @Property("QVariant", notify=changed)
+    def result(self):
+        return jsonable(self._result)
+
+    @Slot(result="QVariant")
+    def sources(self):
+        """Scans with structured data that can be analysed."""
+        import json as _json
+        rows = self._db.query("SELECT id, ts, tool, profile, target, data FROM scans WHERE data IS NOT NULL "
+                              "ORDER BY ts DESC LIMIT 50")
+        out = []
+        for r in rows:
+            try:
+                d = _json.loads(r["data"])
+            except ValueError:
+                continue
+            kind = "nmap" if "nmap" in d else "nikto" if "nikto" in d else "alerts" if "alerts" in d else "?"
+            n = (d.get("nmap", {}).get("open_ports") if kind == "nmap" else len(d.get("nikto", {}).get("findings", []))
+                 if kind == "nikto" else len(d.get("alerts", [])))
+            out.append({"id": r["id"], "time": time.strftime("%Y-%m-%d %H:%M", time.localtime(r["ts"])),
+                        "tool": r["tool"], "profile": r["profile"], "target": r["target"], "kind": kind, "items": n})
+        return jsonable(out)
+
+    @Slot("QVariant", str, bool)
+    def analyze(self, scan_ids, pcap, journal):
+        if self._busy:
+            return
+        self._busy = True
+        self.busyChanged.emit()
+        ids = [int(i) for i in (scan_ids or [])]
+
+        def work():
+            import json as _json
+            from ..analysis import parsers, risk, store
+            nmap, nikto, alerts = {"hosts": []}, {"target": "", "findings": []}, []
+            for sid in ids:
+                row = self._db.scan(sid)
+                if not row or not row.get("data"):
+                    continue
+                d = _json.loads(row["data"])
+                if "nmap" in d:
+                    nmap["hosts"] += d["nmap"].get("hosts", [])
+                if "nikto" in d:
+                    nikto["target"] = nikto["target"] or d["nikto"].get("target", "")
+                    nikto["findings"] += d["nikto"].get("findings", [])
+                alerts += d.get("alerts", [])
+            pc = parsers.analyze_pcap(pcap) if pcap else None
+            jr = parsers.read_journal() if journal else None
+            res = risk.analyze(nmap=nmap if nmap["hosts"] else None, nikto=nikto if nikto["findings"] else None,
+                               alerts=alerts, pcap=pc, journal=jr)
+            res["sources"] = {"scans": ids, "pcap": pcap, "journal": bool(journal)}
+            store.save(res)
+            return res
+
+        def done(res):
+            self._result, self._busy = res, False
+            self._db.add_event("warning" if res["overall"] in ("critical", "high") else "info", "analysis",
+                               f"Risk analysis: {res['overall'].upper()}, {len(res['findings'])} findings")
+            self.busyChanged.emit()
+            self.changed.emit()
+
+        def fail(e):
+            self._busy = False
+            self.busyChanged.emit()
+            self._result = {**(self._result or {}), "error": str(e)}
+            self.changed.emit()
+
+        run_async(work, done, fail)
+
+    @Slot(str, str, result=str)
+    def exportReport(self, fmt, scope):
+        """Write the report; returns the file path or an error starting with 'Error:'."""
+        from ..analysis import report
+        if not self._result.get("findings") and not self._result.get("summary"):
+            return "Error: run an analysis first"
+        d = Path(self._config.get("pentest.reports_dir") or (paths.data_dir() / "reports"))
+        d.mkdir(parents=True, exist_ok=True)
+        name = d / time.strftime("nyxor-report-%Y%m%d-%H%M%S")
+        try:
+            if fmt == "pdf":
+                return report.write_pdf(self._result, str(name) + ".pdf", scope=scope)
+            return report.write_html(self._result, str(name) + ".html", scope=scope)
+        except Exception as exc:
+            log.exception("report failed")
+            return f"Error: {exc}"
+
+    @Slot(str, result=str)
+    def openFile(self, path):
+        exe = proc.which("xdg-open")
+        if exe and path and os.path.exists(path):
+            return "" if QProcess.startDetached(exe, [path]) else "Could not open the file"
+        return "No program to open the file"
+
+    @Slot(result="QVariant")
+    def cveInfo(self):
+        from ..analysis.cve import CveDB
+        return jsonable(CveDB().info())
+
+    @Slot(result="QVariant")
+    def llmStatus(self):
+        from ..ai import llm
+        return jsonable(llm.status(self._config.get("ai.local", {})))
 
 
 # ============================================================ FORENSICS

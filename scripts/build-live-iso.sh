@@ -65,6 +65,46 @@ done
 mkdir -p "$APP/vendor" && cp "$CACHE"/vosk-*.whl "$APP/vendor/"
 du -sh "$VOICE"/*
 
+# Local language model: llama.cpp's llama-server (built from source, CPU, all x86-64
+# variants so it uses AVX2/AVX-512 where present and still runs on older CPUs) and a
+# GGUF model stored on the ISO itself (outside the squashfs, read at /run/live/medium).
+LLM_CACHE="$ROOT/.cache/llm"
+mkdir -p "$LLM_CACHE"
+LLM_MODEL_URL="${LLM_MODEL_URL:-https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf}"
+LLM_MODEL_FILE="$(basename "$LLM_MODEL_URL")"
+if [ "${SKIP_LLM:-0}" != 1 ]; then
+  [ -s "$LLM_CACHE/$LLM_MODEL_FILE" ] || { curl -fL --retry 5 -o "$LLM_CACHE/$LLM_MODEL_FILE.tmp" "$LLM_MODEL_URL" && mv "$LLM_CACHE/$LLM_MODEL_FILE.tmp" "$LLM_CACHE/$LLM_MODEL_FILE"; }
+  head -c 4 "$LLM_CACHE/$LLM_MODEL_FILE" | grep -q GGUF || { echo "model download is not a GGUF file"; exit 1; }
+  mkdir -p "$WORK/config/includes.binary/nyxor/models"
+  ln -f "$LLM_CACHE/$LLM_MODEL_FILE" "$WORK/config/includes.binary/nyxor/models/" 2>/dev/null \
+    || cp "$LLM_CACHE/$LLM_MODEL_FILE" "$WORK/config/includes.binary/nyxor/models/"
+
+  LLAMA_TAG="${LLAMA_TAG:-$(curl -fsSL https://api.github.com/repos/ggml-org/llama.cpp/releases/latest | python3 -c 'import json,sys;print(json.load(sys.stdin)["tag_name"])')}"
+  LLAMA_OUT="$LLM_CACHE/llama-$LLAMA_TAG"
+  if [ ! -x "$LLAMA_OUT/llama-server" ]; then
+    rm -rf "$LLM_CACHE/src" && git clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp "$LLM_CACHE/src"
+    cmake -S "$LLM_CACHE/src" -B "$LLM_CACHE/src/build" -DCMAKE_BUILD_TYPE=Release \
+      -DGGML_NATIVE=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DBUILD_SHARED_LIBS=ON \
+      -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON \
+      -DCMAKE_BUILD_RPATH='$ORIGIN' -DCMAKE_INSTALL_RPATH='$ORIGIN' >/dev/null
+    cmake --build "$LLM_CACHE/src/build" --target llama-server -j "$(nproc)" >/dev/null
+    rm -rf "$LLAMA_OUT" && mkdir -p "$LLAMA_OUT"
+    cp -a "$LLM_CACHE/src/build/bin/llama-server" "$LLM_CACHE"/src/build/bin/*.so* "$LLAMA_OUT/"
+    cp "$LLM_CACHE/src/LICENSE" "$LLAMA_OUT/LICENSE.llama.cpp"
+    rm -rf "$LLM_CACHE/src"
+  fi
+  mkdir -p "$APP/llama/bin" && cp -a "$LLAMA_OUT"/. "$APP/llama/bin/"
+  echo "$LLAMA_TAG $LLM_MODEL_FILE" > "$APP/llama/VERSION"
+  "$APP/llama/bin/llama-server" --version 2>&1 | tail -2
+fi
+
+# Offline CVE database (NVD, every year) for version matching in Risk Analysis.
+if [ "${SKIP_CVE:-0}" != 1 ]; then
+  mkdir -p "$WORK/config/includes.chroot/usr/share/nyxor/cve"
+  python3 "$ROOT/scripts/build-cve-db.py" "$WORK/config/includes.chroot/usr/share/nyxor/cve/nvd.sqlite" --cache "$ROOT/.cache/nvd"
+  du -sh "$WORK/config/includes.chroot/usr/share/nyxor/cve/nvd.sqlite"
+fi
+
 cd "$WORK"
 $SUDO env MIRROR="$MIRROR" ./auto/config \
   --mirror-bootstrap "$MIRROR" --mirror-chroot "$MIRROR" --mirror-binary "$MIRROR"

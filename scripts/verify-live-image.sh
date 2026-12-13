@@ -20,6 +20,8 @@ for p in /live/vmlinuz /live/initrd.img /live/filesystem.squashfs /boot/grub/gru
   grep -qi "'$p'\|^$p\$" "$listing" && ok "$p" || bad "$p not found"
 done
 xorriso -osirrox on -indev "$ISO" -extract /boot/grub/grub.cfg "$TMP/grub.cfg" >/dev/null 2>&1
+model="$(grep -oiE "/nyxor/models/[^']+\.gguf" "$listing" | head -1)"
+[ -n "$model" ] && ok "local AI model on the medium: $model" || bad "no local AI model (.gguf) under /nyxor/models"
 grep -q 'persistence' "$TMP/grub.cfg" 2>/dev/null && ok "persistence boot option present" || bad "no persistence boot option in grub.cfg"
 
 echo "== Root filesystem"
@@ -32,9 +34,25 @@ if command -v unsquashfs >/dev/null && [ -f "$TMP/fs.squashfs" ]; then
            /etc/sddm.conf.d/nyxor.conf /usr/bin/sddm /usr/bin/startplasma-x11 /usr/bin/nmap \
            /usr/lib/live/config/0086-nyxor-autologin /usr/lib/python3/dist-packages/vosk/libvosk.so \
            /usr/share/nyxor/voice/en/conf/mfcc.conf /usr/share/nyxor/voice/fa/conf/mfcc.conf \
-           /usr/bin/espeak-ng /usr/bin/arecord; do
+           /usr/bin/espeak-ng /usr/bin/arecord /usr/lib/live/config/0030-user-setup /opt/nyxor/llama/bin/llama-server \
+           /usr/share/nyxor/cve/nvd.sqlite; do
     grep -q "squashfs-root$p\$" "$TMP/fs.txt" && ok "$p" || bad "$p missing from root filesystem"
   done
+  # Run the bundled llama-server against the bundled model and ask one question.
+  if [ "${LLM_TEST:-0}" = 1 ] && [ -n "$model" ]; then
+    unsquashfs -q -d "$TMP/llama" "$TMP/fs.squashfs" /opt/nyxor/llama >/dev/null 2>&1
+    xorriso -osirrox on -indev "$ISO" -extract "$model" "$TMP/model.gguf" >/dev/null 2>&1
+    srv="$TMP/llama/opt/nyxor/llama/bin/llama-server"
+    "$srv" -m "$TMP/model.gguf" --host 127.0.0.1 --port 18085 -c 2048 >"$TMP/llama.log" 2>&1 &
+    lp=$!
+    for _ in $(seq 1 120); do curl -sf http://127.0.0.1:18085/health >/dev/null && break; sleep 2; done
+    ans=$(curl -sf -m 300 http://127.0.0.1:18085/v1/chat/completions -H 'Content-Type: application/json' \
+      -d '{"messages":[{"role":"user","content":"In one sentence: why is an open Telnet port on a server risky?"}],"max_tokens":80,"temperature":0}' \
+      | python3 -c 'import json,sys;print(json.load(sys.stdin)["choices"][0]["message"]["content"].strip())' 2>/dev/null)
+    kill $lp 2>/dev/null
+    if [ -n "$ans" ]; then ok "local AI model answered: $ans"; else bad "local AI model did not answer"; tail -20 "$TMP/llama.log"; fi
+    rm -f "$TMP/model.gguf"
+  fi
   grep -q 'squashfs-root/usr/lib/python3/dist-packages/PySide6' "$TMP/fs.txt" && ok "PySide6 installed" || bad "PySide6 missing"
 else
   bad "unsquashfs missing or squashfs not extracted"

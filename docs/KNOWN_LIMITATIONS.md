@@ -46,3 +46,14 @@
 
 - At 1366×768 the lock screen's bottom-right status line is slightly clipped.
 - CPU and RAM cards on the right panel leave empty space above the sparkline on tall screens.
+
+## Local AI and risk analysis (0.3.0)
+- The local model needs about 3.1 GB of free RAM (8 GB total recommended). With less, the assistant
+  says why and answers with the built-in rules instead.
+- On CPU only, the first answer takes a few seconds to load the model; answers then run at roughly
+  5–15 words per second on a modern laptop (hardware dependent; not measured on real USB hardware yet).
+- CVE matching is by product and version from service banners. Distributions backport fixes without
+  changing version numbers, so a match is "possible", to be confirmed with vendor advisories.
+- The CVE database is a snapshot from the ISO build date; it does not update itself offline.
+- A 4B model can be wrong. Findings, scores and remediation come from deterministic rules; the model
+  explains them and answers questions.

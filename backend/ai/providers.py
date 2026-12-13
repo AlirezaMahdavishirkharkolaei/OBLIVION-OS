@@ -1,6 +1,7 @@
 """AI provider adapters.
 
-* ``offline``            - no network; the local intent engine answers.
+* ``local``              - local language model (llama.cpp, GGUF) on this machine; no network.
+* ``offline``            - rules only; the local intent engine answers.
 * ``openai_compatible``  - any /v1/chat/completions endpoint (Ollama, llama.cpp
                            server, LocalAI, hosted services).
 * ``anthropic``          - Anthropic Messages API.
@@ -27,7 +28,10 @@ SYSTEM_PROMPT = (
     "Be concise and technical. Never claim to have executed commands. When a task needs a "
     "system change, propose the exact command and say it requires the user's confirmation. "
     "Only help with security testing of systems the user is authorized to test; refuse "
-    "malware, credential theft, persistence, evasion or denial-of-service requests."
+    "malware, credential theft, persistence, evasion or denial-of-service requests. "
+    "You only analyse and suggest: scans and system changes always need the user's explicit confirmation. "
+    "Base answers about the system or scan results only on the context provided; if the context does not "
+    "contain the answer, say so. Reply in the language of the user's last message (Persian or English)."
 )
 
 
@@ -83,6 +87,20 @@ def _post(url: str, payload: dict, headers: dict, timeout: float) -> dict:
 def chat(provider: str, cfg: dict, messages: list[dict], context: str = "") -> str:
     """Send a conversation to a network provider and return the reply text."""
     system = SYSTEM_PROMPT + ("\n\nCurrent local context (read-only data):\n" + context if context else "")
+    if provider == "local":
+        from .llm import LocalLLM
+        try:
+            base = LocalLLM.instance().ensure_started(cfg)
+        except RuntimeError as exc:
+            raise ProviderError(str(exc)) from exc
+        out = _post(base + "/chat/completions",
+                    {"model": "local", "messages": [{"role": "system", "content": system}, *messages],
+                     "temperature": 0.2, "max_tokens": int(cfg.get("max_tokens", 700))},
+                    {}, cfg.get("timeout_s", 180))
+        try:
+            return out["choices"][0]["message"]["content"].strip()
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ProviderError("Unexpected response format") from exc
     if provider == "openai_compatible":
         key = read_secret(cfg.get("api_key_env", ""))
         headers = {"Authorization": f"Bearer {key}"} if key else {}

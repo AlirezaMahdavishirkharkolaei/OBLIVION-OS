@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 – 2026-12-13
+
+### Changed
+- The project is now called **NYXOR** (was OBLIVION OS) in every logo, screen, theme, package, path and document.
+  New mark: two crossed blades forming the X.
+
+### Added
+- Local language model, fully offline: llama.cpp `llama-server` (CPU, all x86-64 variants) with
+  Qwen3-4B-Instruct-2507 (Q4_K_M, about 2.5 GB, Apache-2.0) stored on the ISO. Starts on first use,
+  listens on 127.0.0.1 only. Needs about 8 GB RAM. Online APIs remain optional in Settings.
+- Risk Analysis screen: structured parsing of Nmap XML, Nikto, Suricata EVE, pcap (TShark) and the
+  systemd journal; offline NVD CVE database (all years) with version matching; ranked findings with
+  defensive recommendations; executive summary; HTML and PDF reports.
+- Questions about results by text or voice, in English or Persian ("what is the most dangerous issue?").
+  The assistant only analyses and suggests; scans and system changes still need confirmation.
+- Release delivery: the ISO is one downloadable file (no parts to join).
+
+
 ## 0.2.0 – 2026-12-13
 
 ### Added

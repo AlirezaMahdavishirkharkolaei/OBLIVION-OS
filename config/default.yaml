@@ -40,11 +40,18 @@ privacy:
   save_command_history: true
 
 ai:
-  provider: offline             # offline | openai_compatible | anthropic
-  offline_only: true            # hard switch: never contact a network provider
+  provider: local               # local (llama.cpp model on this machine) | offline (rules only) | openai_compatible | anthropic
+  offline_only: true            # hard switch: never contact a network provider (local model is allowed)
   tts_enabled: false
   voice_language: en            # en | fa - speech recognition model and voice
   voice_conversation: false     # after a spoken question, answer aloud and listen again
+  local:
+    model_path: ""              # empty = first .gguf in ~/.local/share/nyxor/models, the live medium, /usr/share/nyxor/models
+    context: 4096
+    threads: 0                  # 0 = number of physical cores
+    port: 8085
+    max_tokens: 700
+    timeout_s: 180
   openai_compatible:
     base_url: "http://127.0.0.1:11434/v1"   # e.g. local Ollama
     model: "llama3.2"

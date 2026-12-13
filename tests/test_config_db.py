@@ -4,7 +4,7 @@ from backend.core.database import Database
 
 def test_config_defaults_and_override(tmp_path):
     c = Config(user_path=tmp_path / "c.yaml")
-    assert c.get("ai.provider") == "offline"
+    assert c.get("ai.provider") == "local"
     assert c.get("ai.offline_only") is True
     assert c.set("appearance.theme", "high-contrast")
     c2 = Config(user_path=tmp_path / "c.yaml")

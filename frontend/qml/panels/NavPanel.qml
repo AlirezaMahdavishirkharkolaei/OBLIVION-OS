@@ -18,6 +18,7 @@ GlassPanel {
         { id: "network",   icon: "network",   title: "Network Operations",  sub: "Monitor & analyze" },
         { id: "security",  icon: "security",  title: "Security Center",     sub: "Blue team · defense" },
         { id: "pentest",   icon: "pentest",   title: "Penetration Testing", sub: "Red team · authorized" },
+        { id: "analysis",  icon: "report",    title: "Risk Analysis",       sub: "CVE · findings · reports" },
         { id: "forensics", icon: "forensics", title: "Digital Forensics",   sub: "Investigate & hash" },
         { id: "monitor",   icon: "monitor",   title: "System Monitor",      sub: "Performance & health" },
         { id: "assistant", icon: "ai",        title: "AI Assistant",        sub: "Ask · analyze · explain" },

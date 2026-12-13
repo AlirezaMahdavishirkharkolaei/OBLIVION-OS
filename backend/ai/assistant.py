@@ -37,6 +37,8 @@ class Reply:
 _INTENTS: list[tuple[str, re.Pattern]] = [
     ("greeting", re.compile(r"^\s*(hi|hello|hey|good (morning|evening|afternoon))\b", re.I)),
     ("help", re.compile(r"^\s*(help|what can you do|commands)\b", re.I)),
+    ("analysis", re.compile(r"\b(most dangerous|riskiest|worst (issue|problem|finding)|vulnerabilit(y|ies)|cves?|findings?|"
+                            r"risks?|biggest (issue|problem|threat)|what should i fix|scan results?)\b", re.I)),
     ("system", re.compile(r"\b(system|health|cpu|memory|ram|uptime|temperature|hardware|analy[sz]e (this|the) system)\b", re.I)),
     ("network", re.compile(r"\b(network|interfaces?|ip address|gateway|dns|connected|wi-?fi|network map)\b", re.I)),
     ("process", re.compile(r"\b(process(es)?|what.*running|top)\b", re.I)),
@@ -52,17 +54,26 @@ _SUGGESTIONS = ["Analyze this system", "Show security status", "Show network inf
 
 
 class Assistant:
-    def __init__(self, config, db=None, snapshot_getter=None):
+    def __init__(self, config, db=None, snapshot_getter=None, analysis_getter=None):
         self.config = config
         self.db = db
         self.snapshot_getter = snapshot_getter or (lambda: None)
+        if analysis_getter is None:
+            from ..analysis import store
+            analysis_getter = store.load
+        self.analysis_getter = analysis_getter
         self.history: list[dict] = []
 
     # ------------------------------------------------------------ helpers
     def provider_name(self) -> str:
-        if self.config.get("ai.offline_only", True):
-            return "offline"
-        return self.config.get("ai.provider", "offline")
+        """Which engine answers open questions: local model, rules, or a network provider."""
+        from . import llm
+        p = self.config.get("ai.provider", "local")
+        if p in ("openai_compatible", "anthropic") and not self.config.get("ai.offline_only", True):
+            return p
+        if p in ("local", "openai_compatible", "anthropic") and llm.status(self.config.get("ai.local", {}))["available"]:
+            return "local"
+        return "offline"
 
     def _remember(self, role: str, content: str) -> None:
         self.history.append({"role": role, "content": content})
@@ -124,6 +135,9 @@ class Assistant:
                 )
                 return reply
 
+        intent = next((name for name, rx in _INTENTS if rx.search(text)), None)
+        if intent == "analysis":
+            return self._analysis(original, cls.category, fa)
         reply = self._offline_fa(text, cls.category) if fa else None
         if reply is None:
             reply = self._offline(text, cls.category)
@@ -138,6 +152,29 @@ class Assistant:
             except Exception as exc:  # never let provider bugs break the UI
                 log.exception("provider failure")
                 reply.text += f"\n\n(AI provider error: {exc}. Answered offline.)"
+        return reply
+
+    def _analysis(self, question: str, category: Category, fa: bool) -> Reply:
+        """Questions about scan/analysis results: ranked findings, optionally explained by the model."""
+        from ..analysis import risk
+        analysis = self.analysis_getter() or {}
+        offline = risk.answer_question(analysis, question)
+        if fa and analysis.get("findings"):
+            top = analysis["findings"][0]
+            offline = (f"خطرناک‌ترین مورد: {top['title']} روی {top['asset']} "
+                       f"(شدت {top['severity']}، امتیاز {top['score']}).\nراه‌حل: {top['recommendation']}")
+        elif fa:
+            offline = "هنوز نتیجه‌ی تحلیلی وجود ندارد. ابتدا یک اسکن مجاز انجام دهید یا در بخش «تحلیل ریسک» داده اضافه کنید."
+        reply = Reply(offline, category.value, tool="analysis", language="fa" if fa else "en")
+        provider = self.provider_name()
+        if provider != "offline" and analysis.get("findings"):
+            try:
+                ctx = risk.llm_context(analysis)
+                answer = providers.chat(provider, self.config.get(f"ai.{provider}", {}),
+                                        self.history[-6:], "Security analysis results:\n" + ctx)
+                reply = Reply(answer, category.value, source=provider, tool="analysis", language="fa" if fa else "en")
+            except Exception as exc:
+                log.warning("model unavailable for analysis question: %s", exc)
         return reply
 
     def _offline_fa(self, text: str, category: Category) -> Reply | None:
@@ -187,7 +224,7 @@ class Assistant:
                          "Actions that change the system always need your confirmation.", cat, tool="help",
                          suggestions=_SUGGESTIONS)
         if intent == "explain":
-            m = _INTENTS[7][1].search(text)
+            m = dict(_INTENTS)['explain'].search(text)
             return Reply(tools.explain_command(m.group(4)), cat, tool="explain_command")
         if intent == "system":
             return Reply(tools.system_summary(self.snapshot_getter()), cat, tool="system_summary")

@@ -8,6 +8,7 @@ on:
       - 'live-build/**'
       - 'scripts/build-live-iso.sh'
       - 'scripts/verify-live-image.sh'
+      - 'scripts/build-cve-db.py'
       - '.github/workflows/build-iso.yml'
 
 permissions:
@@ -42,14 +43,24 @@ jobs:
             done
             exit $missing'
 
+      - name: Restore download cache (voice models, local AI model, llama.cpp, NVD feeds)
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: iso-cache-${{ hashFiles('scripts/build-live-iso.sh') }}-${{ github.run_id }}
+          restore-keys: |
+            iso-cache-${{ hashFiles('scripts/build-live-iso.sh') }}-
+            iso-cache-
+
       - name: Build ISO (Debian 13 container)
         run: |
           docker run --rm --privileged -v "$PWD:/src" -w /src debian:trixie bash -c '
             set -e
             apt-get update -qq
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq live-build debootstrap xorriso squashfs-tools rsync curl ca-certificates python3 python3-pip >/dev/null
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq live-build debootstrap xorriso squashfs-tools rsync curl ca-certificates python3 python3-pip git cmake g++ >/dev/null
             scripts/build-live-iso.sh
-            chown -R '"$(id -u):$(id -g)"' dist'
+            chown -R '"$(id -u):$(id -g)"' dist .cache'
+          rm -f .cache/nvd/CVE-$(date +%Y).json.xz   # refresh the current year on the next build
           ls -lh dist/
 
       - name: Upload build log on failure
@@ -63,7 +74,7 @@ jobs:
       - name: Verify image (static)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xorriso squashfs-tools qemu-system-x86 socat netpbm >/dev/null
-          scripts/verify-live-image.sh dist/*.iso
+          LLM_TEST=1 scripts/verify-live-image.sh dist/*.iso
 
       - name: Boot test in QEMU
         continue-on-error: true
@@ -83,6 +94,13 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+      - name: Upload the ISO as one file (no zip)
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/*.iso
+          archive: false
+          retention-days: 90
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -90,11 +108,12 @@ jobs:
           cd dist
           iso=$(ls *.iso)
           tag="iso-$(date +%Y%m%d)-${GITHUB_RUN_NUMBER}"
-          # Release assets are limited to 2 GiB each; split larger images.
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # Release assets are limited to 2 GiB each; a larger ISO is offered as one
+          # file from the workflow run (Artifacts section) instead of being split.
           if [ "$(stat -c %s "$iso")" -gt 2000000000 ]; then
-            split -b 1900M -d -a 2 "$iso" "$iso.part"
-            files="$(ls "$iso".part*) $iso.sha256"
-            note="The ISO is split into parts. Join them with: cat $iso.part* > $iso && sha256sum -c $iso.sha256"
+            files="$iso.sha256"
+            note="Download the ISO as one file ($iso) from the Artifacts section of $run_url (sign in to GitHub). Verify with: sha256sum -c $iso.sha256"
           else
             files="$iso $iso.sha256"
             note="Verify with: sha256sum -c $iso.sha256"

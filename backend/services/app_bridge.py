@@ -17,7 +17,7 @@ from ..utils import proc
 from .qt_common import jsonable, run_async
 
 log = logging.getLogger("nyxor.app")
-VERSION = "0.1.0"
+VERSION = "0.3.0"
 
 
 class AppBridge(QObject):
