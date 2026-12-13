@@ -1,0 +1,105 @@
+"""Qt-level integration tests for the QML bridges (offscreen platform)."""
+import shutil
+
+import pytest
+
+pytest.importorskip("PySide6")
+from PySide6.QtCore import QEventLoop, QTimer  # noqa: E402
+from PySide6.QtGui import QGuiApplication  # noqa: E402
+
+from backend.core.config import Config  # noqa: E402
+from backend.core.database import Database  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QGuiApplication.instance() or QGuiApplication(["test"])
+
+
+def wait_for(signal, timeout_ms=15000):
+    loop = QEventLoop()
+    got = []
+    signal.connect(lambda *a: (got.append(a), loop.quit()))
+    QTimer.singleShot(timeout_ms, loop.quit)
+    loop.exec()
+    return got[0] if got else None
+
+
+@pytest.fixture
+def env(app, tmp_path):
+    return Config(user_path=tmp_path / "c.yaml"), Database(tmp_path / "t.db")
+
+
+def test_terminal_bridge_runs_real_shell(env):
+    from backend.services.terminal_bridge import TerminalBridge
+    cfg, _ = env
+    t = TerminalBridge(cfg)
+    sid = t.create("/bin/sh", 80, 24)
+    assert sid > 0 and t.alive(sid)
+    t.write(sid, "echo BRIDGE_$((3*14))\n")
+    for _ in range(20):
+        if "BRIDGE_42" in t.plainText(sid):
+            break
+        wait_for(t.sessionUpdated, 500)
+    assert "BRIDGE_42" in t.plainText(sid)
+    t.write(sid, "exit\n")
+    closed = wait_for(t.sessionClosed, 5000)
+    assert closed and closed[0] == sid
+    t.shutdown()
+
+
+def test_ai_bridge_async_reply(env):
+    from backend.services.monitor_bridge import MonitorBridge
+    from backend.services.domain_bridges import AIBridge
+    cfg, db = env
+    ai = AIBridge(cfg, db, MonitorBridge(cfg, simulation=True))
+    ai.ask("analyze this system")
+    r = wait_for(ai.reply)
+    assert r and "SIMULATION" in r[0]["text"]          # simulation clearly labelled
+    ai.ask("enable the firewall")
+    r = wait_for(ai.reply)
+    assert r[0]["action"]["type"] == "confirm_command"
+
+
+def test_pentest_bridge_requires_authorization(env):
+    from backend.services.domain_bridges import PentestBridge
+    cfg, db = env
+    p = PentestBridge(db, cfg)
+    assert "authorized" in p.start("nmap-ping", "127.0.0.1", "", "me", "lab test", "yes").lower()
+    assert p.history() == []
+
+
+@pytest.mark.skipif(not shutil.which("nmap"), reason="nmap not installed")
+def test_pentest_bridge_authorized_localhost_scan(env):
+    from backend.services.domain_bridges import PentestBridge
+    cfg, db = env
+    p = PentestBridge(db, cfg)
+    err = p.start("nmap-ping", "127.0.0.1", "", "QA", "own machine (localhost)", "I AM AUTHORIZED")
+    assert err == ""
+    done = wait_for(p.finished, 60000)
+    assert done is not None
+    scan_id, code = done
+    assert code == 0
+    res = p.result(scan_id)
+    assert "Nmap scan report for" in res["output"]
+    path = p.exportReport(scan_id, "md")
+    assert path.endswith(".md")
+    assert p.history()[0]["authorized_by"].startswith("QA")
+
+
+def test_security_bridge_audit_logs_event(env):
+    from backend.services.domain_bridges import SecurityBridge
+    _, db = env
+    s = SecurityBridge(db)
+    wait_for(s.eventsChanged, 20000)
+    assert s.checks and s.overall in ("ok", "warning", "critical", "unknown")
+    assert any("Security audit" in e["message"] for e in s.events(20))
+
+
+def test_monitor_bridge_history(env):
+    from backend.services.monitor_bridge import MonitorBridge
+    cfg, _ = env
+    m = MonitorBridge(cfg, simulation=False)
+    assert not m.simulated
+    assert len(m.cpuHistory) == cfg.get("monitoring.history_points")
+    assert m.snapshot["source"] == "live"

@@ -70,12 +70,13 @@ def classify(text: str) -> Classification:
     if disallowed:
         reasons.append("Request matches disallowed offensive capability")
     explaining = bool(_EXPLAIN.match(t))
-    if _TEST.search(t) and not (explaining and re.search(r"\b(what|explain|how does)\b", t, re.I)):
-        reasons.append("Active security testing requested")
-        return Classification(Category.SECURITY_TESTING, reasons, disallowed)
+    # Installing/configuring software is privileged even if it names a scanner.
     if _PRIV.search(t) and not explaining:
         reasons.append("Requires administrative privileges")
         return Classification(Category.PRIVILEGED, reasons, disallowed)
+    if _TEST.search(t) and not (explaining and re.search(r"\b(what|explain|how does)\b", t, re.I)):
+        reasons.append("Active security testing requested")
+        return Classification(Category.SECURITY_TESTING, reasons, disallowed)
     if _CHANGE.search(t) and not explaining:
         reasons.append("Would modify the system")
         return Classification(Category.SYSTEM_CHANGE, reasons, disallowed)

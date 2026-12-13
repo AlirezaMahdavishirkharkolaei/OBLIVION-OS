@@ -8,6 +8,7 @@ simulates output: all text comes from the child process.
 from __future__ import annotations
 
 import errno
+import warnings
 import fcntl
 import html
 import os
@@ -17,6 +18,10 @@ import struct
 import termios
 
 import pyte
+
+# forkpty() in a threaded process is safe here because the child only execs
+# (see PtySession.__init__); silence Python's generic warning about it.
+warnings.filterwarnings("ignore", message=".*multi-threaded, use of forkpty.*", category=DeprecationWarning)
 
 _FG = {
     "black": "#1b2733", "red": "#ff394f", "green": "#00e59b", "brown": "#ff9b42", "yellow": "#ffd166",
@@ -79,18 +84,21 @@ class PtySession:
         self.title = os.path.basename(self.shell)
         self.alive = False
         self.exit_code: int | None = None
+        # Prepare everything before fork: the child only chdir()s and exec()s,
+        # which keeps forkpty() safe even though the parent is multi-threaded.
+        env = dict(os.environ)
+        env.update({"TERM": "xterm-256color", "COLORTERM": "truecolor", "OBLIVION_TERMINAL": "1",
+                    "COLUMNS": str(cols), "LINES": str(rows)})
+        argv = [self.shell, "-i"]
+        workdir = cwd or os.getcwd()
         self.pid, self.fd = pty.fork()
         if self.pid == 0:  # child
-            env = dict(os.environ)
-            env.update({"TERM": "xterm-256color", "COLORTERM": "truecolor", "OBLIVION_TERMINAL": "1",
-                        "COLUMNS": str(cols), "LINES": str(rows)})
-            if cwd:
-                try:
-                    os.chdir(cwd)
-                except OSError:
-                    pass
             try:
-                os.execvpe(self.shell, [self.shell, "-i"], env)
+                os.chdir(workdir)
+            except OSError:
+                pass
+            try:
+                os.execve(self.shell, argv, env)
             except OSError:
                 os._exit(127)
         self.alive = True
