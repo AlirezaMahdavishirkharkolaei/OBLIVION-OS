@@ -30,7 +30,7 @@ Rectangle {
         sddm.login(user.text, pw.text, root.sessionIdx)
     }
 
-    Image { anchors.fill: parent; source: config.background || "background.jpg"; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+    Image { anchors.fill: parent; source: config.background || "background.jpg"; fillMode: Image.PreserveAspectCrop; asynchronous: false }
     property date now: new Date()
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.now = new Date() }
     Column {
@@ -72,6 +72,10 @@ Rectangle {
                     Layout.fillWidth: true
                     model: sessionModel; textRole: "name"; currentIndex: root.sessionIdx
                     onActivated: (i) => root.sessionIdx = i
+                    implicitHeight: 36
+                    font { family: ui.name; pixelSize: 15 }
+                    contentItem: Text { leftPadding: 10; text: session.displayText; color: root.soft; font: session.font; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                    background: Rectangle { radius: 4; color: Qt.rgba(0.01, 0.03, 0.05, 0.85); border.color: session.activeFocus ? root.cyan : Qt.rgba(0, 0.85, 1, 0.28) }
                 }
             }
         }
