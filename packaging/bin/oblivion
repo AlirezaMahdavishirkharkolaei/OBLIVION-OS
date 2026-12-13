@@ -1,0 +1,13 @@
+#!/bin/sh
+# OBLIVION OS command-center launcher.
+# Uses system PySide6 (Debian python3-pyside6.*) or the project venv if present.
+OBLIVION_HOME="${OBLIVION_HOME:-/opt/oblivion-os}"
+[ -d "$OBLIVION_HOME/backend" ] || OBLIVION_HOME="$(cd "$(dirname "$0")/../.." && pwd)"
+PY=python3
+[ -x "$OBLIVION_HOME/.venv/bin/python" ] && PY="$OBLIVION_HOME/.venv/bin/python"
+# Fall back to software rendering when no usable GPU/GL driver is present.
+if [ -z "$QT_QUICK_BACKEND" ] && ! glxinfo -B >/dev/null 2>&1 && command -v glxinfo >/dev/null 2>&1; then
+    export QT_QUICK_BACKEND=software
+fi
+cd "$OBLIVION_HOME" || exit 1
+exec "$PY" -m backend.app "$@"

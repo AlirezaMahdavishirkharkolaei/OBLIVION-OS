@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OBLIVION Command Center
+GenericName=Cybersecurity command center
+Comment=OBLIVION OS - analyze, protect, prevail
+Exec=oblivion
+Icon=/opt/oblivion-os/branding/logos/oblivion-icon.svg
+Terminal=false
+Categories=System;Security;Monitor;
+Keywords=security;monitor;terminal;pentest;forensics;

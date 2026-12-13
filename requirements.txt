@@ -1,0 +1,5 @@
+# Runtime (Debian packages: python3-pyside6.qtquick python3-pyside6.qtquickcontrols2 python3-psutil python3-yaml python3-pyte)
+PySide6>=6.5
+psutil>=5.9
+PyYAML>=6.0
+pyte>=0.8
