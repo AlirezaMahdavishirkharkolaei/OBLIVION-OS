@@ -14,6 +14,7 @@ Item {
     property real shown: available ? Math.max(0, Math.min(100, value)) : 0
     Behavior on shown { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.OutCubic } }
     width: size; height: size
+    implicitWidth: size; implicitHeight: size
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QSocketNotifier, QTimer, Signal, Slot
 
-from ..terminal.pty_session import PtySession, available_shells
+from ..terminal.pty_session import PtySession, available_shells, default_shell
 
 log = logging.getLogger("oblivion.terminal")
 
@@ -123,7 +123,9 @@ class TerminalBridge(QObject):
 
     @Slot(result="QVariant")
     def shells(self):
-        return available_shells()
+        shells = available_shells()
+        default = default_shell(self._config.get("terminal.shell", ""))
+        return [default] + [s for s in shells if s != default]
 
     @Slot(int, result="QVariant")
     def commandHistory(self, limit=200):

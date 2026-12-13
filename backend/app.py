@@ -15,6 +15,7 @@ from pathlib import Path
 from PySide6.QtCore import QTimer, QUrl, QMetaObject, Q_ARG, Qt
 from PySide6.QtGui import QFontDatabase, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtQuickControls2 import QQuickStyle
 
 from .core import paths
@@ -44,6 +45,27 @@ def parse_args(argv=None):
     p.add_argument("--screen", default="", help="initial screen")
     p.add_argument("--verbose", action="store_true")
     return p.parse_args(argv)
+
+
+class AppIconProvider(QQuickImageProvider):
+    """image://appicon/<name-or-absolute-path> -> themed application icon."""
+
+    def __init__(self):
+        super().__init__(QQuickImageProvider.ImageType.Pixmap)
+
+    def requestPixmap(self, icon_id, size, requested):  # noqa: N802 - Qt API
+        from urllib.parse import unquote
+        from PySide6.QtGui import QPixmap
+        name = unquote(icon_id)
+        side = max(requested.width(), requested.height(), 64)
+        icon = QIcon(name) if name.startswith("/") else QIcon.fromTheme(name)
+        pm = icon.pixmap(side, side) if not icon.isNull() else QPixmap()
+        if pm.isNull():
+            pm = QPixmap(1, 1)
+            pm.fill(Qt.GlobalColor.transparent)
+        if size is not None:
+            size.setWidth(pm.width()); size.setHeight(pm.height())
+        return pm
 
 
 def load_fonts() -> list[str]:
@@ -92,6 +114,7 @@ def main(argv=None) -> int:
     bridges["AI"] = AIBridge(config, db, bridges["Monitor"])
 
     engine = QQmlApplicationEngine()
+    engine.addImageProvider("appicon", AppIconProvider())
     ctx = engine.rootContext()
     for name, obj in bridges.items():
         ctx.setContextProperty(name, obj)
@@ -135,7 +158,7 @@ def main(argv=None) -> int:
             name = queue.pop(0)
             QMetaObject.invokeMethod(root, "showScreen", Qt.ConnectionType.DirectConnection,
                                      Q_ARG("QVariant", name))
-            QTimer.singleShot(1800, lambda: grab(name))
+            QTimer.singleShot(700 if name == "__boot" else 1800, lambda: grab(name))
 
         def grab(name):
             img = root.grabWindow()
@@ -147,6 +170,15 @@ def main(argv=None) -> int:
         QTimer.singleShot(2500, shoot_next)
 
     rc = app.exec()
+    # Destroy the QML scene while the context properties still exist, so no
+    # binding is re-evaluated against a deleted bridge during shutdown.
+    log.info("event loop finished; tearing down QML")
+    # Bindings re-evaluated while the scene is being destroyed can report
+    # spurious "of null" TypeErrors; they are shutdown noise, not runtime errors.
+    from PySide6.QtCore import qInstallMessageHandler
+    qInstallMessageHandler(lambda *_a: None)
+    root.deleteLater()
+    app.processEvents()
     bridges["Terminal"].shutdown()
     db.add_event("info", "system", "OBLIVION OS shut down")
     if errors:

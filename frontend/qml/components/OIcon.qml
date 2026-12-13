@@ -10,7 +10,7 @@ Image {
     property bool dim: false
     width: size; height: size
     sourceSize: Qt.size(size * 2, size * 2)
-    source: App.assetsUrl + "/branding/icons/" + name + ".svg"
+    source: name !== "" ? App.assetsUrl + "/branding/icons/" + name + ".svg" : ""
     fillMode: Image.PreserveAspectFit
     smooth: true
     opacity: !enabled ? 0.35 : (dim ? 0.55 : 1.0)
