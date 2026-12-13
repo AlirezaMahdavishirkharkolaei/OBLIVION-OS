@@ -1,0 +1,67 @@
+# OBLIVION OS default configuration.
+# User overrides: ~/.config/oblivion-os/config.yaml (same keys only).
+# Never put secrets in this file: name an environment variable instead.
+
+mode:
+  # "live" reads the real system. "simulation" uses clearly-labelled
+  # synthetic data for UI development (also enabled by --simulate or
+  # OBLIVION_SIMULATION=1).
+  data_source: live
+
+appearance:
+  theme: oblivion-dark          # oblivion-dark | oblivion-midnight | high-contrast
+  wallpaper: earth-horizon      # see branding/wallpapers
+  glow_intensity: 0.6           # 0.0 - 1.0
+  ui_scale: 1.0                 # 0.8 - 1.5
+  panel_opacity: 0.78
+
+accessibility:
+  reduced_motion: false
+  high_contrast: false
+  font_scale: 1.0
+
+startup:
+  show_boot_sequence: true
+  require_unlock: false         # show PAM lock screen when the shell starts
+  fullscreen: true
+  default_screen: desktop
+
+monitoring:
+  interval_ms: 1000
+  history_points: 60
+
+terminal:
+  shell: ""                     # empty = $SHELL or /bin/bash
+  scrollback_lines: 2000
+  font_size: 13
+
+privacy:
+  save_ai_history: true
+  save_command_history: true
+
+ai:
+  provider: offline             # offline | openai_compatible | anthropic
+  offline_only: true            # hard switch: never contact a network provider
+  tts_enabled: false
+  openai_compatible:
+    base_url: "http://127.0.0.1:11434/v1"   # e.g. local Ollama
+    model: "llama3.2"
+    api_key_env: "OBLIVION_AI_API_KEY"
+    timeout_s: 60
+  anthropic:
+    base_url: "https://api.anthropic.com"
+    model: "claude-sonnet-5-5"
+    api_key_env: "ANTHROPIC_API_KEY"
+    timeout_s: 60
+
+pentest:
+  # Scans always require an explicit target + authorization confirmation.
+  max_scan_seconds: 900
+  reports_dir: ""               # empty = ~/.local/share/oblivion-os/reports
+
+applications:
+  favorites:
+    - org.kde.konsole
+    - org.kde.dolphin
+    - firefox-esr
+    - org.wireshark.Wireshark
