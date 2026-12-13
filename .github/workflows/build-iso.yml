@@ -34,7 +34,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" debian:trixie bash -c '
             set -e
-            sed -i "s/^Components: main$/Components: main contrib non-free-firmware/" /etc/apt/sources.list.d/debian.sources
+            sed -i "s/^Components: main$/Components: main contrib non-free non-free-firmware/" /etc/apt/sources.list.d/debian.sources
             apt-get update -qq
             missing=0
             for p in $(grep -hv "^#" /src/live-build/config/package-lists/*.list.chroot | xargs); do

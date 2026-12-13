@@ -32,7 +32,7 @@ It uses a throwaway VM and writes nothing to any disk.
 - OBLIVION command center in `/opt/oblivion-os`, launcher `/usr/bin/oblivion`
 - Session "OBLIVION Command Center" (KWin + fullscreen shell), autologin for the live user `user`
 - OBLIVION SDDM and Plymouth themes, wallpapers in `/usr/share/wallpapers/OBLIVION`
-- Tools from Debian main: nmap, Wireshark/tshark, nikto, tcpdump, lynis, sleuthkit, testdisk,
+- Tools from Debian (nikto comes from the non-free area): nmap, Wireshark/tshark, nikto, tcpdump, lynis, sleuthkit, testdisk,
   binwalk, yara, hashdeep, exiftool, ufw (enabled, deny incoming), cryptsetup
 - Not included (not in Debian main): Burp Suite, OWASP ZAP, Metasploit. The UI shows them as
   "not installed".
