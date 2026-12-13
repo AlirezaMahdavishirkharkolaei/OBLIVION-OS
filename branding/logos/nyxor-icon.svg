@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-<title>OBLIVION OS - application icon</title>
+<title>NYXOR - application icon</title>
 <defs>
   <linearGradient id="ring" x1="0" y1="1" x2="1" y2="0">
     <stop offset="0" stop-color="#126B91"/><stop offset="0.55" stop-color="#00D9FF"/><stop offset="1" stop-color="#73E8FF"/>
@@ -27,7 +27,8 @@
   <!-- core -->
   <circle cx="100" cy="100" r="16" fill="url(#core)"/>
   <circle cx="100" cy="100" r="25" fill="none" stroke="#00D9FF" stroke-width="2" opacity="0.6"/>
-  <!-- the null blade -->
+  <!-- the crossed blades: the X of NYXOR -->
   <path d="M 49 158 L 147 32 L 163 27 L 158 43 L 61 168 L 45 173 Z" fill="url(#blade)"/>
+  <path d="M 49 158 L 147 32 L 163 27 L 158 43 L 61 168 L 45 173 Z" fill="url(#blade)" transform="matrix(-1 0 0 1 200 0)"/>
 </g></g>
 </svg>

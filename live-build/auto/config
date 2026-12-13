@@ -1,5 +1,5 @@
 #!/bin/sh
-# OBLIVION OS live-build configuration (Debian 13 "trixie", amd64, hybrid ISO).
+# NYXOR live-build configuration (Debian 13 "trixie", amd64, hybrid ISO).
 set -e
 lb config noauto \
   --mode debian \
@@ -9,15 +9,15 @@ lb config noauto \
   --binary-images iso-hybrid \
   --bootloaders "grub-efi,syslinux" \
   --debian-installer none \
-  --iso-application "OBLIVION OS" \
-  --iso-publisher "OBLIVION OS project" \
-  --iso-volume "OBLIVION_OS" \
-  --image-name "oblivion-os" \
+  --iso-application "NYXOR" \
+  --iso-publisher "NYXOR project" \
+  --iso-volume "NYXOR_OS" \
+  --image-name "nyxor" \
   --memtest none \
   --security true \
   --updates true \
   --apt-recommends false \
   --firmware-binary true \
   --firmware-chroot true \
-  --bootappend-live "boot=live components quiet splash hostname=oblivion username=user locales=en_US.UTF-8 persistence persistence-encryption=luks,none" \
+  --bootappend-live "boot=live components quiet splash hostname=nyxor username=user locales=en_US.UTF-8 persistence persistence-encryption=luks,none" \
   "${@}"

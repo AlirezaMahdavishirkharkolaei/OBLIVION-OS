@@ -16,7 +16,7 @@ import psutil
 from ..utils import proc
 from ..utils.validation import validate_target
 
-log = logging.getLogger("oblivion.network")
+log = logging.getLogger("nyxor.network")
 
 
 def interfaces() -> list[dict]:

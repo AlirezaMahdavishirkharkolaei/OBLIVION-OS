@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=OBLIVION OS
-Description=OBLIVION OS boot splash - logo, cyan progress bar and status messages
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/oblivion
-ScriptFile=/usr/share/plymouth/themes/oblivion/oblivion.script

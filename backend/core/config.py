@@ -1,7 +1,7 @@
 """Configuration layer.
 
 Defaults live in ``config/default.yaml`` (shipped, read-only).  User
-overrides are stored in ``~/.config/oblivion-os/config.yaml``.  Only keys
+overrides are stored in ``~/.config/nyxor/config.yaml``.  Only keys
 present in the defaults can be set, which keeps typos and injected keys out
 of the configuration.  Secrets (API keys) are never stored here: the config
 only names the *environment variable* or key file that holds them.
@@ -18,7 +18,7 @@ import yaml
 
 from . import paths
 
-log = logging.getLogger("oblivion.config")
+log = logging.getLogger("nyxor.config")
 
 
 def _deep_merge(base: dict, override: dict) -> dict:

@@ -33,11 +33,11 @@ Rectangle {
             Layout.preferredWidth: Theme.sp(56); Layout.preferredHeight: Theme.sp(56)
             HolographicRing { anchors.centerIn: parent; radius: Theme.sp(27); thickness: 2; segments: 3; gap: 30; duration: 7000 }
             HolographicRing { anchors.centerIn: parent; radius: Theme.sp(24); thickness: 1; dashed: true; duration: 15000; clockwise: false; opacityLevel: 0.5 }
-            Image { anchors.centerIn: parent; width: Theme.sp(40); height: width; source: App.assetsUrl + "/branding/logos/oblivion-mark.svg"; sourceSize: Qt.size(320, 320) }
+            Image { anchors.centerIn: parent; width: Theme.sp(40); height: width; source: App.assetsUrl + "/branding/logos/nyxor-mark.svg"; sourceSize: Qt.size(320, 320) }
         }
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: "OBLIVION <font color='" + Theme.accent + "'>OS</font>"
+            text: "NY<font color='" + Theme.accent + "'>X</font>OR"
             textFormat: Text.StyledText
             color: Theme.textPrimary
             font { family: Theme.displayFont; pixelSize: Theme.fontXxl; weight: Font.Bold; letterSpacing: 4 }

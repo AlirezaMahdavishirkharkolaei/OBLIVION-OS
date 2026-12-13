@@ -1,8 +1,8 @@
-<p align="center"><img src="branding/logos/oblivion-logo.svg" width="520" alt="OBLIVION OS"></p>
+<p align="center"><img src="branding/logos/nyxor-logo.svg" width="520" alt="NYXOR"></p>
 
 <p align="center"><b>ANALYZE • PROTECT • PREVAIL</b></p>
 
-OBLIVION OS is a cybersecurity command-center environment for a Debian live USB. It is
+NYXOR is a cybersecurity command-center environment for a Debian live USB. It is
 Debian 13 with KDE Plasma underneath, and a fullscreen Qt 6 / QML **command center** on top
 that shows real system data, embeds a real terminal, wraps common security tools behind
 safe workflows, and includes an offline-first AI assistant.
@@ -21,7 +21,7 @@ safe workflows, and includes an offline-first AI assistant.
   Penetration Testing, Digital Forensics, System Monitor, AI Assistant, Applications, Settings.
 - **Real data only**: psutil, `/proc`, hwmon, iproute2, NetworkManager, journald. Anything
   unreadable is shown as **N/A**; an explicit, labelled simulation mode exists for demos.
-- **Real login**: SDDM with an OBLIVION greeter theme; the in-app lock screen uses PAM.
+- **Real login**: SDDM with an NYXOR greeter theme; the in-app lock screen uses PAM.
 - **Safe security tooling**: posture checks, authorized-only scans with fixed nmap/nikto
   profiles, reports in Markdown/JSON, read-only forensics (hashes, metadata, timelines, log analysis).
 - **AI assistant**: offline by default; optional local (Ollama/OpenAI-compatible) or Anthropic
@@ -45,8 +45,8 @@ Screenshots are taken from the running application with live data in a VM withou
 ## Architecture
 
 ```
-Debian 13 + live-boot ─ Plymouth "oblivion" ─ SDDM "oblivion" greeter (PAM)
-   └─ session "OBLIVION Command Center" = KWin + oblivion shell
+Debian 13 + live-boot ─ Plymouth "nyxor" ─ SDDM "nyxor" greeter (PAM)
+   └─ session "NYXOR Command Center" = KWin + nyxor shell
         frontend/qml  (screens, panels, widgets, components, Theme singleton)
             │  Qt context-property bridges (backend/services)
         backend/  monitoring · networking · security · forensics · files
@@ -68,7 +68,7 @@ Development: pytest, numpy (asset generation), shellcheck.
 scripts/install-deps.sh --venv     # or --system on Debian 13 (apt packages)
 scripts/run-dev.sh                 # windowed, live data
 scripts/run-dev.sh --simulate      # labelled synthetic data
-packaging/bin/oblivion             # fullscreen launcher
+packaging/bin/nyxor             # fullscreen launcher
 sudo scripts/install.sh            # install into an existing Debian/KDE system
 ```
 
@@ -94,18 +94,18 @@ On a Debian 13 host with internet access:
 ```bash
 scripts/check-build.sh
 scripts/build-live-iso.sh
-scripts/verify-live-image.sh dist/oblivion-os-*.iso --boot
+scripts/verify-live-image.sh dist/nyxor-*.iso --boot
 ```
 
 ## USB deployment
 
 Writing the ISO erases the USB drive. Identify the device with `lsblk`, then
-`sudo dd if=dist/oblivion-os-*.iso of=/dev/sdX bs=4M status=progress oflag=sync`.
+`sudo dd if=dist/nyxor-*.iso of=/dev/sdX bs=4M status=progress oflag=sync`.
 Persistence and encrypted persistence: [docs/LIVE_USB.md](docs/LIVE_USB.md).
 
 ## Troubleshooting
 
-[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Logs are in `~/.local/state/oblivion-os/oblivion.log`.
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Logs are in `~/.local/state/nyxor/nyxor.log`.
 
 ## Security and responsible use
 
@@ -115,4 +115,4 @@ Security model: [docs/SECURITY.md](docs/SECURITY.md). Reporting: [SECURITY.md](S
 ## Licence
 
 Code: MIT ([LICENSE](LICENSE)). Fonts: SIL Open Font License (see `assets/fonts`).
-OBLIVION OS is an independent project, not affiliated with any film, studio or vendor.
+NYXOR is an independent project, not affiliated with any film, studio or vendor.

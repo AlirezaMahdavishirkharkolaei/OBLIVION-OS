@@ -1,1 +1,1 @@
-"""OBLIVION OS backend package."""
+"""NYXOR backend package."""

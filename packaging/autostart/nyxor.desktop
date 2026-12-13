@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=NYXOR Command Center
+Comment=Start the NYXOR command center in Plasma sessions
+Exec=nyxor
+Icon=/opt/nyxor/branding/logos/nyxor-icon.svg
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

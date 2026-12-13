@@ -43,13 +43,13 @@ def test_package_lists_contain_runtime():
 
 def _make_iso(tmp: Path, drop=None) -> Path:
     root, fs = tmp / "root", tmp / "fs"
-    files = ["opt/oblivion-os/backend/app.py", "opt/oblivion-os/frontend/qml/main.qml", "usr/bin/oblivion",
-             "usr/bin/oblivion-session", "usr/share/xsessions/oblivion.desktop",
-             "usr/share/sddm/themes/oblivion/Main.qml", "usr/share/plymouth/themes/oblivion/oblivion.script",
-             "etc/sddm.conf.d/oblivion.conf", "usr/bin/sddm", "usr/bin/startplasma-x11", "usr/bin/nmap",
-             "usr/lib/python3/dist-packages/PySide6/__init__.py", "usr/lib/live/config/0086-oblivion-autologin",
-             "usr/lib/python3/dist-packages/vosk/libvosk.so", "usr/share/oblivion-os/voice/en/conf/mfcc.conf",
-             "usr/share/oblivion-os/voice/fa/conf/mfcc.conf", "usr/bin/espeak-ng", "usr/bin/arecord"]
+    files = ["opt/nyxor/backend/app.py", "opt/nyxor/frontend/qml/main.qml", "usr/bin/nyxor",
+             "usr/bin/nyxor-session", "usr/share/xsessions/nyxor.desktop",
+             "usr/share/sddm/themes/nyxor/Main.qml", "usr/share/plymouth/themes/nyxor/nyxor.script",
+             "etc/sddm.conf.d/nyxor.conf", "usr/bin/sddm", "usr/bin/startplasma-x11", "usr/bin/nmap",
+             "usr/lib/python3/dist-packages/PySide6/__init__.py", "usr/lib/live/config/0086-nyxor-autologin",
+             "usr/lib/python3/dist-packages/vosk/libvosk.so", "usr/share/nyxor/voice/en/conf/mfcc.conf",
+             "usr/share/nyxor/voice/fa/conf/mfcc.conf", "usr/bin/espeak-ng", "usr/bin/arecord"]
     for f in files:
         if f != drop:
             (fs / f).parent.mkdir(parents=True, exist_ok=True)
@@ -73,6 +73,6 @@ def test_verify_script_accepts_good_and_rejects_bad(tmp_path):
     good = _make_iso(tmp_path / "good")
     r = subprocess.run([str(ROOT / "scripts/verify-live-image.sh"), str(good)], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
-    bad = _make_iso(tmp_path / "bad", drop="usr/share/sddm/themes/oblivion/Main.qml")
+    bad = _make_iso(tmp_path / "bad", drop="usr/share/sddm/themes/nyxor/Main.qml")
     r = subprocess.run([str(ROOT / "scripts/verify-live-image.sh"), str(bad)], capture_output=True, text=True)
-    assert r.returncode != 0 and "sddm/themes/oblivion/Main.qml missing" in r.stdout
+    assert r.returncode != 0 and "sddm/themes/nyxor/Main.qml missing" in r.stdout

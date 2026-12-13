@@ -15,23 +15,23 @@
 ```bash
 scripts/check-build.sh                     # read-only pre-flight checks
 scripts/build-live-iso.sh                  # about 30–60 min; output in dist/
-scripts/verify-live-image.sh dist/oblivion-os-YYYYMMDD-amd64.iso          # structure + contents
-scripts/verify-live-image.sh dist/oblivion-os-YYYYMMDD-amd64.iso --boot   # + QEMU boot to SDDM
+scripts/verify-live-image.sh dist/nyxor-YYYYMMDD-amd64.iso          # structure + contents
+scripts/verify-live-image.sh dist/nyxor-YYYYMMDD-amd64.iso --boot   # + QEMU boot to SDDM
 ```
 
 `MIRROR=http://your.mirror/debian/ scripts/build-live-iso.sh` uses another mirror.
 `scripts/build-live-iso.sh --clean` starts from scratch.
 
 The boot test boots the image's own kernel and initrd in QEMU with a serial console,
-waits for `sddm.service`, then saves a screenshot (`oblivion-boot.ppm`) and the serial log.
+waits for `sddm.service`, then saves a screenshot (`nyxor-boot.ppm`) and the serial log.
 It uses a throwaway VM and writes nothing to any disk.
 
 ## 3. What is in the image
 
 - Debian 13 base, KDE Plasma (minimal), SDDM, Plymouth, NetworkManager, firmware
-- OBLIVION command center in `/opt/oblivion-os`, launcher `/usr/bin/oblivion`
-- Session "OBLIVION Command Center" (KWin + fullscreen shell), autologin for the live user `user`
-- OBLIVION SDDM and Plymouth themes, wallpapers in `/usr/share/wallpapers/OBLIVION`
+- NYXOR command center in `/opt/nyxor`, launcher `/usr/bin/nyxor`
+- Session "NYXOR Command Center" (KWin + fullscreen shell), autologin for the live user `user`
+- NYXOR SDDM and Plymouth themes, wallpapers in `/usr/share/wallpapers/NYXOR`
 - Tools from Debian (nikto comes from the non-free area): nmap, Wireshark/tshark, nikto, tcpdump, lynis, sleuthkit, testdisk,
   binwalk, yara, hashdeep, exiftool, ufw (enabled, deny incoming), cryptsetup
 - Not included (not in Debian main): Burp Suite, OWASP ZAP, Metasploit. The UI shows them as
@@ -42,7 +42,7 @@ with `passwd` if the machine is on an untrusted network.
 
 ## 4. Write the ISO to a USB drive
 
-**This erases the whole USB drive.** OBLIVION's scripts never do this for you.
+**This erases the whole USB drive.** NYXOR's scripts never do this for you.
 
 1. Plug in the drive and find its name **carefully**:
    ```bash
@@ -53,7 +53,7 @@ with `passwd` if the machine is on an untrusted network.
 2. Unmount its partitions: `sudo umount /dev/sdX?*`
 3. Write and flush:
    ```bash
-   sudo dd if=dist/oblivion-os-YYYYMMDD-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+   sudo dd if=dist/nyxor-YYYYMMDD-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
    sync
    ```
 Graphical alternatives: GNOME Disks ("Restore Disk Image"), balenaEtcher, Rufus (DD mode) on Windows.
@@ -74,14 +74,14 @@ sudo mount /dev/sdX3 /mnt && echo "/ union" | sudo tee /mnt/persistence.conf && 
 ### Encrypted persistence
 
 The boot line also contains `persistence-encryption=luks,none`, so a LUKS partition works too.
-Plymouth shows the OBLIVION password prompt at boot.
+Plymouth shows the NYXOR password prompt at boot.
 
 ```bash
 sudo cryptsetup luksFormat /dev/sdX3
-sudo cryptsetup open /dev/sdX3 oblivion-persist
-sudo mkfs.ext4 -L persistence /dev/mapper/oblivion-persist
-sudo mount /dev/mapper/oblivion-persist /mnt && echo "/ union" | sudo tee /mnt/persistence.conf
-sudo umount /mnt && sudo cryptsetup close oblivion-persist
+sudo cryptsetup open /dev/sdX3 nyxor-persist
+sudo mkfs.ext4 -L persistence /dev/mapper/nyxor-persist
+sudo mount /dev/mapper/nyxor-persist /mnt && echo "/ union" | sudo tee /mnt/persistence.conf
+sudo umount /mnt && sudo cryptsetup close nyxor-persist
 ```
 
 Use `/home union` instead of `/ union` to persist only home directories.

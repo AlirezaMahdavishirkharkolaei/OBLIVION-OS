@@ -2,7 +2,7 @@ import QtQuick
 import "../themes"
 import "../components"
 
-// The OBLIVION AI Core: procedural, animated, state-driven visual identity.
+// The NYXOR AI Core: procedural, animated, state-driven visual identity.
 // mode: idle | listening | processing | error. Activity (0..1) usually = CPU load.
 Item {
     id: root

@@ -29,7 +29,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: core.height * 0.36
                 spacing: Theme.sp(1)
-                Text { anchors.horizontalCenter: parent.horizontalCenter; text: "OBLIVION <font color='" + Theme.accent + "'>OS</font>"; textFormat: Text.StyledText
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: "NY<font color='" + Theme.accent + "'>X</font>OR"; textFormat: Text.StyledText
                        color: Theme.textPrimary; font { family: Theme.displayFont; pixelSize: Math.max(Theme.fontXl, core.height * 0.065); weight: Font.Bold; letterSpacing: 4 } }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: "ANALYZE • PROTECT • PREVAIL"; color: Theme.iceBlue
                        font { family: Theme.uiFont; pixelSize: Math.max(Theme.fontSm, core.height * 0.025); weight: Font.DemiBold; letterSpacing: 5 } }

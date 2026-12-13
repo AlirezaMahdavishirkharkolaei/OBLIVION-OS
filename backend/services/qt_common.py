@@ -7,7 +7,7 @@ from typing import Any, Callable
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 
-log = logging.getLogger("oblivion.qt")
+log = logging.getLogger("nyxor.qt")
 
 
 def jsonable(obj: Any) -> Any:

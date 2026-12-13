@@ -17,7 +17,7 @@ from pathlib import Path
 from ..core import paths
 from ..utils import proc
 
-BUNDLED_YARA = paths.PROJECT_ROOT / "config" / "yara" / "oblivion-basic.yar"
+BUNDLED_YARA = paths.PROJECT_ROOT / "config" / "yara" / "nyxor-basic.yar"
 
 
 @dataclass
@@ -72,7 +72,7 @@ JOBS = [
         ["clamscan", "-r", "-i", "--max-filesize=200M", "{path}"], input_kind="path", timeout_s=3600,
         notes="Needs a signature database: run 'sudo freshclam' once while online."),
     Job("yara-scan", "yara", "YARA rule scan",
-        "Scan files with the bundled OBLIVION starter rules (or your own .yar file).",
+        "Scan files with the bundled NYXOR starter rules (or your own .yar file).",
         ["yara", "-r", "-w", "{rules}", "{path}"], input_kind="path", timeout_s=1800),
     Job("suricata-pcap", "suricata", "IDS analysis of a capture file",
         "Run Suricata over a .pcap/.pcapng file and list the alerts it raises.",
@@ -146,7 +146,7 @@ def build(job_id: str, path: str = "", rules: str = "") -> tuple[bool, list[str]
         return False, "ClamAV has no signature database yet. Connect to the internet and run: sudo freshclam", ""
     outdir = ""
     if "{outdir}" in job.args:
-        outdir = tempfile.mkdtemp(prefix=f"oblivion-{job.id}-", dir=str(paths.state_dir()))
+        outdir = tempfile.mkdtemp(prefix=f"nyxor-{job.id}-", dir=str(paths.state_dir()))
     argv = [a.replace("{path}", norm).replace("{rules}", rules_path).replace("{outdir}", outdir) for a in job.args]
     argv[0] = proc.which(argv[0]) or tool.path
     return True, argv, outdir

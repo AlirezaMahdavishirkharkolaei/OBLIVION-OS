@@ -1,4 +1,4 @@
-# OBLIVION OS – Final Report (v0.1.0)
+# NYXOR – Final Report (v0.1.0)
 
 ## A. Completed features
 
@@ -41,16 +41,16 @@
 ```bash
 git clone https://github.com/AlirezaMahdavishirkharkolaei/OBLIVION-OS.git && cd OBLIVION-OS
 scripts/install-deps.sh --venv          # any distro (or --system on Debian 13)
-sudo scripts/install.sh                 # optional: install into Debian/KDE (/opt/oblivion-os)
+sudo scripts/install.sh                 # optional: install into Debian/KDE (/opt/nyxor)
 ```
 
 Details: `docs/INSTALLATION.md`.
 
 ## D. How to launch the desktop
 
-- From source: `scripts/run-dev.sh` (windowed) or `packaging/bin/oblivion` (fullscreen).
-- Installed: run `oblivion`, or pick **OBLIVION Command Center** in the SDDM session menu.
-- Live USB: the live user logs in automatically into the OBLIVION session.
+- From source: `scripts/run-dev.sh` (windowed) or `packaging/bin/nyxor` (fullscreen).
+- Installed: run `nyxor`, or pick **NYXOR Command Center** in the SDDM session menu.
+- Live USB: the live user logs in automatically into the NYXOR session.
 - Options: `--simulate`, `--size 1366x768`, `--no-boot`, `--lock`, `--screen NAME`.
 
 ## E. How to build the Live ISO
@@ -61,14 +61,14 @@ On Debian 13 with internet access and 20 GiB free:
 sudo apt install live-build debootstrap xorriso squashfs-tools rsync curl qemu-system-x86 socat
 scripts/check-build.sh
 scripts/build-live-iso.sh
-scripts/verify-live-image.sh dist/oblivion-os-*.iso --boot
+scripts/verify-live-image.sh dist/nyxor-*.iso --boot
 ```
 
 ## F. How to prepare a USB drive
 
 Writing erases the drive; the project's scripts never do it for you.
 `lsblk -o NAME,SIZE,MODEL,TRAN` → pick the USB stick → `sudo umount /dev/sdX?*` →
-`sudo dd if=dist/oblivion-os-*.iso of=/dev/sdX bs=4M status=progress oflag=sync && sync`.
+`sudo dd if=dist/nyxor-*.iso of=/dev/sdX bs=4M status=progress oflag=sync && sync`.
 For persistence add a partition labelled `persistence` with `persistence.conf` containing `/ union`
 (optionally inside LUKS). Full steps: `docs/LIVE_USB.md`.
 
@@ -93,6 +93,6 @@ The command center itself uses about 150 MB RAM.
 1. Run the ISO build and QEMU boot test on Debian 13; then real-hardware tests on 2–3 laptops.
 2. Add an automated CI job (GitHub Actions, Debian container) that runs the tests and builds the ISO.
 3. Brand the boot menu; add Secure Boot verification.
-4. Package the app as a `.deb` (`oblivion-os`) instead of copying into `/opt` in a hook.
+4. Package the app as a `.deb` (`nyxor`) instead of copying into `/opt` in a hook.
 5. Offline speech-to-text; translations (starting with Persian, with RTL layout).
 6. Evidence-handling extras: case export with chain-of-custody log, read-only mount helper.

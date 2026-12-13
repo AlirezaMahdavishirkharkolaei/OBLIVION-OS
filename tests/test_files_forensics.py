@@ -21,7 +21,7 @@ def test_list_and_safe_ops(tmp_path, monkeypatch):
 
 
 def test_operations_refused_outside_writable_roots():
-    ok, msg = fs.make_dir("/etc", "oblivion-test")
+    ok, msg = fs.make_dir("/etc", "nyxor-test")
     assert not ok
     ok, msg = fs.move_to_trash("/etc/hostname")
     assert not ok

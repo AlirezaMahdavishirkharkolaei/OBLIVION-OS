@@ -1,5 +1,5 @@
 /*
-  OBLIVION OS starter YARA rules - small, generic, defensive.
+  NYXOR starter YARA rules - small, generic, defensive.
   They flag test files and common indicators worth a closer look; a match is
   a lead for investigation, not proof of compromise.
 */

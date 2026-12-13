@@ -9,7 +9,7 @@ from PySide6.QtCore import Property, QObject, QUrl, Qt, Signal, Slot  # noqa: E4
 from PySide6.QtGui import QGuiApplication, QStandardItem, QStandardItemModel  # noqa: E402
 from PySide6.QtQuick import QQuickView  # noqa: E402
 
-THEME = Path(__file__).resolve().parents[1] / "branding" / "sddm" / "oblivion"
+THEME = Path(__file__).resolve().parents[1] / "branding" / "sddm" / "nyxor"
 
 
 class MockSddm(QObject):
@@ -37,7 +37,7 @@ class MockSddm(QObject):
     canPowerOff = Property(bool, lambda self: True, constant=True)
     canReboot = Property(bool, lambda self: True, constant=True)
     canSuspend = Property(bool, lambda self: False, constant=True)
-    hostName = Property(str, lambda self: "oblivion-live", constant=True)
+    hostName = Property(str, lambda self: "nyxor-live", constant=True)
 
 
 class Sessions(QStandardItemModel):
@@ -57,7 +57,7 @@ def test_sddm_theme_loads_and_calls_login(tmp_path):
     app = QGuiApplication.instance() or QGuiApplication(["t"])
     view = QQuickView()
     sddm, users, sessions = MockSddm(), Users(), Sessions()
-    for name in ("OBLIVION Command Center", "Plasma (X11)"):
+    for name in ("NYXOR Command Center", "Plasma (X11)"):
         it = QStandardItem(); it.setData(name, Sessions.NameRole); sessions.appendRow(it)
     ctx = view.rootContext()
     ctx.setContextProperty("sddm", sddm)
@@ -79,7 +79,7 @@ def test_sddm_theme_loads_and_calls_login(tmp_path):
     assert sddm.calls and sddm.calls[0][0] == "user"
     assert "Login failed" in root.property("errorText")
     img = view.grabWindow()
-    out = os.environ.get("OBLIVION_SHOT_DIR")
+    out = os.environ.get("NYXOR_SHOT_DIR")
     if out:
         img.save(str(Path(out) / "sddm-greeter.png"))
     assert not [e for e in errors if "Error" in e or "TypeError" in e], errors

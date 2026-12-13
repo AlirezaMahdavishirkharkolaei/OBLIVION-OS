@@ -20,7 +20,7 @@ def test_config_rejects_unknown_and_wrong_type(tmp_path):
 
 def test_config_file_permissions(tmp_path):
     c = Config(user_path=tmp_path / "c.yaml")
-    c.set("appearance.theme", "oblivion-midnight")
+    c.set("appearance.theme", "nyxor-midnight")
     assert (tmp_path / "c.yaml").stat().st_mode & 0o077 == 0
 
 
@@ -28,7 +28,7 @@ def test_corrupt_user_config_falls_back(tmp_path):
     p = tmp_path / "c.yaml"
     p.write_text("- not a mapping\n")
     c = Config(user_path=p)
-    assert c.get("appearance.theme") == "oblivion-dark"
+    assert c.get("appearance.theme") == "nyxor-dark"
 
 
 def test_database_roundtrip(tmp_path):

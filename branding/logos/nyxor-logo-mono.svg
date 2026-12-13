@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="260" viewBox="0 0 960 260">
-<title>OBLIVION OS - monochrome logo</title>
+<title>NYXOR - monochrome logo</title>
 <g transform="translate(20,30)"><g id="mark">
   <!-- outer segmented ring: four arcs with angled gaps -->
   <g fill="none" stroke="#EAF7FC" stroke-width="10" stroke-linecap="butt">
@@ -16,11 +16,12 @@
   <!-- core -->
   <circle cx="100" cy="100" r="16" fill="#EAF7FC"/>
   <circle cx="100" cy="100" r="25" fill="none" stroke="#EAF7FC" stroke-width="2" opacity="0.6"/>
-  <!-- the null blade -->
+  <!-- the crossed blades: the X of NYXOR -->
   <path d="M 49 158 L 147 32 L 163 27 L 158 43 L 61 168 L 45 173 Z" fill="#EAF7FC"/>
+  <path d="M 49 158 L 147 32 L 163 27 L 158 43 L 61 168 L 45 173 Z" fill="#EAF7FC" transform="matrix(-1 0 0 1 200 0)"/>
 </g></g>
 <g font-family="Orbitron, 'Rajdhani', sans-serif" font-weight="700" fill="#EAF7FC">
-  <text x="250" y="148" font-size="82" letter-spacing="6">OBLIVION OS</text>
+  <text x="250" y="148" font-size="82" letter-spacing="6">NYXOR</text>
   <text x="254" y="200" font-size="22" font-weight="500" letter-spacing="9.5">ANALYZE • PROTECT • PREVAIL</text>
 </g>
 </svg>

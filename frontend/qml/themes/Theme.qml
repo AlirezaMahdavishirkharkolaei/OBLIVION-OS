@@ -1,13 +1,13 @@
 pragma Singleton
 import QtQuick
 
-// OBLIVION OS design tokens. Every colour, size and duration used by the UI
+// NYXOR design tokens. Every colour, size and duration used by the UI
 // comes from here. main.qml syncs the user-tunable values from the config.
 QtObject {
     id: theme
 
     // ---- user-tunable (synced from config) --------------------------------
-    property string name: "oblivion-dark"          // oblivion-dark | oblivion-midnight | high-contrast
+    property string name: "nyxor-dark"          // nyxor-dark | nyxor-midnight | high-contrast
     property real glow: 0.6                         // 0..1
     property real scale: 1.0                        // UI scale
     property real fontScale: 1.0
@@ -17,7 +17,7 @@ QtObject {
 
     // ---- brand palette ----------------------------------------------------
     readonly property color obsidian:   "#05090D"
-    readonly property color graphite:   name === "oblivion-midnight" ? "#08101F" : "#0B1219"
+    readonly property color graphite:   name === "nyxor-midnight" ? "#08101F" : "#0B1219"
     readonly property color cyan:       highContrast ? "#33E6FF" : "#00D9FF"
     readonly property color iceBlue:    "#73E8FF"
     readonly property color steelBlue:  "#126B91"

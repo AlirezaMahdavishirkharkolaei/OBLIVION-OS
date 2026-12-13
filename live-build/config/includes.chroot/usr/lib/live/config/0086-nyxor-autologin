@@ -1,7 +1,7 @@
 #!/bin/sh
-# OBLIVION OS: boot straight into the command center with no username/password.
+# NYXOR: boot straight into the command center with no username/password.
 # Runs after live-config's 0085-sddm, which writes /etc/sddm.conf with a Plasma session;
-# replace it with the OBLIVION session. Disable with the boot option "noautologin".
+# replace it with the NYXOR session. Disable with the boot option "noautologin".
 . /lib/live/config.sh
 
 for _PARAMETER in ${LIVE_CONFIG_CMDLINE}; do
@@ -12,17 +12,17 @@ for _PARAMETER in ${LIVE_CONFIG_CMDLINE}; do
 done
 [ -n "${LIVE_USERNAME}" ] || LIVE_USERNAME="user"
 pkg_is_installed "sddm" || exit 0
-component_was_executed "oblivion-autologin" && exit 0
-printf " oblivion-autologin"
+component_was_executed "nyxor-autologin" && exit 0
+printf " nyxor-autologin"
 
 cat > /etc/sddm.conf << CONF
 [Autologin]
 User=${LIVE_USERNAME}
-Session=oblivion.desktop
+Session=nyxor.desktop
 Relogin=true
 
 [Theme]
-Current=oblivion
+Current=nyxor
 CONF
 
-touch /var/lib/live/config/oblivion-autologin
+touch /var/lib/live/config/nyxor-autologin

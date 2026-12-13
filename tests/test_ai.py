@@ -73,13 +73,13 @@ def test_command_risk():
 
 
 def test_secret_storage_outside_config(monkeypatch):
-    monkeypatch.delenv("OBLIVION_TEST_KEY", raising=False)
-    assert providers.read_secret("OBLIVION_TEST_KEY") is None
-    assert providers.store_secret("OBLIVION_TEST_KEY", "abc123")
-    assert providers.read_secret("OBLIVION_TEST_KEY") == "abc123"
+    monkeypatch.delenv("NYXOR_TEST_KEY", raising=False)
+    assert providers.read_secret("NYXOR_TEST_KEY") is None
+    assert providers.store_secret("NYXOR_TEST_KEY", "abc123")
+    assert providers.read_secret("NYXOR_TEST_KEY") == "abc123"
     assert not providers.store_secret("../evil", "x")
-    monkeypatch.setenv("OBLIVION_TEST_KEY", "fromenv")
-    assert providers.read_secret("OBLIVION_TEST_KEY") == "fromenv"
+    monkeypatch.setenv("NYXOR_TEST_KEY", "fromenv")
+    assert providers.read_secret("NYXOR_TEST_KEY") == "fromenv"
 
 
 # ---------------------------------------------------------------- Persian

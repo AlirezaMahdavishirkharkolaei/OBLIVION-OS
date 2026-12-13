@@ -1,9 +1,9 @@
 """Offline voice for the assistant: speech-to-text with Vosk, text-to-speech with espeak-ng.
 
 Nothing leaves the machine. Models are looked up in:
-  $OBLIVION_VOICE_MODELS/<lang>                (optional override)
-  ~/.local/share/oblivion-os/voice/<lang>     (user-installed)
-  /usr/share/oblivion-os/voice/<lang>         (shipped in the live image)
+  $NYXOR_VOICE_MODELS/<lang>                (optional override)
+  ~/.local/share/nyxor/voice/<lang>     (user-installed)
+  /usr/share/nyxor/voice/<lang>         (shipped in the live image)
 Languages: "en" (English) and "fa" (Persian).
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ from pathlib import Path
 from ..core import paths
 from ..utils import proc
 
-log = logging.getLogger("oblivion.voice")
+log = logging.getLogger("nyxor.voice")
 
 LANGS = {"en": "English", "fa": "فارسی (Persian)"}
 TTS_VOICE = {"en": "en-us", "fa": "fa"}
@@ -27,8 +27,8 @@ SAMPLE_RATE = 16000
 
 
 def model_dirs(lang: str) -> list[Path]:
-    dirs = [paths.data_dir() / "voice" / lang, Path("/usr/share/oblivion-os/voice") / lang]
-    extra = os.environ.get("OBLIVION_VOICE_MODELS")
+    dirs = [paths.data_dir() / "voice" / lang, Path("/usr/share/nyxor/voice") / lang]
+    extra = os.environ.get("NYXOR_VOICE_MODELS")
     if extra:
         dirs.insert(0, Path(extra) / lang)
     return dirs
@@ -145,7 +145,7 @@ class Listener:
         if self._argv is None:
             raise RuntimeError("no audio recorder available")
         self._stop.clear()
-        self._thread = threading.Thread(target=self._run, name="oblivion-voice", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="nyxor-voice", daemon=True)
         self._thread.start()
 
     def stop(self) -> None:

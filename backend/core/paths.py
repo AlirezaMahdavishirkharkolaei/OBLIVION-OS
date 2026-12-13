@@ -1,4 +1,4 @@
-"""Filesystem locations used by OBLIVION OS.
+"""Filesystem locations used by NYXOR.
 
 Everything user-specific follows the XDG base directory spec so the
 application behaves on a persistent Live USB (home on the persistence
@@ -26,15 +26,15 @@ def _xdg(var: str, fallback: str) -> Path:
 
 
 def config_dir() -> Path:
-    return _xdg("XDG_CONFIG_HOME", ".config") / "oblivion-os"
+    return _xdg("XDG_CONFIG_HOME", ".config") / "nyxor"
 
 
 def data_dir() -> Path:
-    return _xdg("XDG_DATA_HOME", ".local/share") / "oblivion-os"
+    return _xdg("XDG_DATA_HOME", ".local/share") / "nyxor"
 
 
 def state_dir() -> Path:
-    return _xdg("XDG_STATE_HOME", ".local/state") / "oblivion-os"
+    return _xdg("XDG_STATE_HOME", ".local/state") / "nyxor"
 
 
 def ensure_dirs() -> None:

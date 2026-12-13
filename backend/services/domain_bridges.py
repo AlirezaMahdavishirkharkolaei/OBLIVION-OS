@@ -22,7 +22,7 @@ from ..security import security_status as ss
 from ..utils import proc
 from .qt_common import jsonable, run_async
 
-log = logging.getLogger("oblivion.bridges")
+log = logging.getLogger("nyxor.bridges")
 
 
 # ============================================================== NETWORK

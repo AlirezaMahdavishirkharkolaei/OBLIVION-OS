@@ -13,7 +13,7 @@ Item {
     ListModel { id: chat }
     property var pendingAction: null
     property string mode: "idle"
-    Component.onCompleted: chat.append({ role: "assistant", text: "Hello. I'm the OBLIVION assistant (" + AI.providerName + " mode). Ask about system health, network, security posture, commands, or the documentation.", category: "information", meta: "" })
+    Component.onCompleted: chat.append({ role: "assistant", text: "Hello. I'm the NYXOR assistant (" + AI.providerName + " mode). Ask about system health, network, security posture, commands, or the documentation.", category: "information", meta: "" })
     function send(t) {
         if (!t.trim().length || AI.busy) return
         chat.append({ role: "user", text: t, category: "", meta: "" })

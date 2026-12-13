@@ -152,9 +152,9 @@ def timeline(directory: str, limit: int = 500) -> list[dict]:
 
 
 def render_case_report(case_name: str, items: list[dict]) -> str:
-    lines = [f"# OBLIVION OS - Forensic Case Report: {case_name}", "",
+    lines = [f"# NYXOR - Forensic Case Report: {case_name}", "",
              f"Generated: {_fmt_ts(time.time())}", "",
-             "Analysis performed read-only; evidence was not modified by OBLIVION OS.", "",
+             "Analysis performed read-only; evidence was not modified by NYXOR.", "",
              "| # | Added | Path | SHA-256 | Note |", "|---|---|---|---|---|"]
     for i, it in enumerate(items, 1):
         lines.append(f"| {i} | {_fmt_ts(it['ts'])} | `{it['path']}` | `{it.get('sha256') or '-'}` | {it.get('note') or ''} |")

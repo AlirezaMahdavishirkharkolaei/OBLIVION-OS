@@ -53,9 +53,9 @@ Rectangle {
             id: col
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.sp(4) }
             spacing: Theme.sp(4)
-            Image { Layout.alignment: Qt.AlignHCenter; source: App.assetsUrl + "/branding/logos/oblivion-mark.svg"
+            Image { Layout.alignment: Qt.AlignHCenter; source: App.assetsUrl + "/branding/logos/nyxor-mark.svg"
                     Layout.preferredWidth: Theme.sp(20); Layout.preferredHeight: Theme.sp(20); sourceSize: Qt.size(200, 200) }
-            Text { Layout.alignment: Qt.AlignHCenter; text: "Welcome to OBLIVION OS"; color: Theme.textPrimary
+            Text { Layout.alignment: Qt.AlignHCenter; text: "Welcome to NYXOR"; color: Theme.textPrimary
                    font { family: Theme.displayFont; pixelSize: Theme.fontLg; weight: Font.Bold; letterSpacing: 1 } }
             RowLayout {
                 Layout.fillWidth: true

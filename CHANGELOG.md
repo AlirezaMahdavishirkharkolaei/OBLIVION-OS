@@ -3,8 +3,8 @@
 ## 0.2.0 – 2026-12-13
 
 ### Added
-- Boots straight into the OBLIVION session with no username or password (live-config component
-  `0086-oblivion-autologin`; KDE screen locker disabled in the live session; boot option `noautologin` restores the login screen).
+- Boots straight into the NYXOR session with no username or password (live-config component
+  `0086-nyxor-autologin`; KDE screen locker disabled in the live session; boot option `noautologin` restores the login screen).
 - Offline voice conversation with the assistant: Vosk speech recognition (English and Persian models
   in the image), espeak-ng speech output, conversation mode (answer aloud, then listen again).
 - Persian understanding and Persian answers in the offline assistant, with the same safety rules.

@@ -1,6 +1,6 @@
 # Next session prompt
 
-You are continuing OBLIVION OS (repo root = this directory). Read `PROJECT_STATUS.md`,
+You are continuing NYXOR (repo root = this directory). Read `PROJECT_STATUS.md`,
 `docs/KNOWN_LIMITATIONS.md` and `docs/TEST_REPORT.md` first.
 
 State: v0.1.0. The Qt/QML command center and Python backend are complete and tested

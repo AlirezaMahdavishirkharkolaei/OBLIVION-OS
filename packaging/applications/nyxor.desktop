@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=OBLIVION Command Center
+Name=NYXOR Command Center
 GenericName=Cybersecurity command center
-Comment=OBLIVION OS - analyze, protect, prevail
-Exec=oblivion
-Icon=/opt/oblivion-os/branding/logos/oblivion-icon.svg
+Comment=NYXOR - analyze, protect, prevail
+Exec=nyxor
+Icon=/opt/nyxor/branding/logos/nyxor-icon.svg
 Terminal=false
 Categories=System;Security;Monitor;
 Keywords=security;monitor;terminal;pentest;forensics;

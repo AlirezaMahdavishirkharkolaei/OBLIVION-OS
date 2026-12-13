@@ -1,8 +1,8 @@
 [SddmGreeterTheme]
-Name=OBLIVION OS
-Description=OBLIVION OS login screen (Qt 6)
-Author=OBLIVION OS project
-Copyright=OBLIVION OS project
+Name=NYXOR
+Description=NYXOR login screen (Qt 6)
+Author=NYXOR project
+Copyright=NYXOR project
 License=GPL-3.0-or-later
 Type=sddm-theme
 Version=0.1.0
@@ -11,6 +11,6 @@ Screenshot=background.jpg
 MainScript=Main.qml
 ConfigFile=theme.conf
 TranslationsDirectory=translations
-Theme-Id=oblivion
+Theme-Id=nyxor
 Theme-API=2.0
 QtVersion=6

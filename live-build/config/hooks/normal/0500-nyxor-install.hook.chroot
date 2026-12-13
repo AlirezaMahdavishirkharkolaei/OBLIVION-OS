@@ -1,0 +1,16 @@
+#!/bin/sh
+# Install NYXOR launchers, session, themes and wallpapers inside the image.
+set -e
+O=/opt/nyxor
+install -m755 $O/packaging/bin/nyxor /usr/bin/nyxor
+install -m755 $O/packaging/bin/nyxor-session /usr/bin/nyxor-session
+install -Dm644 $O/packaging/applications/nyxor.desktop /usr/share/applications/nyxor.desktop
+install -Dm644 $O/packaging/xsessions/nyxor.desktop /usr/share/xsessions/nyxor.desktop
+install -Dm644 $O/packaging/autostart/nyxor.desktop /etc/xdg/autostart/nyxor.desktop
+mkdir -p /usr/share/sddm/themes /usr/share/plymouth/themes /usr/share/wallpapers/NYXOR
+cp -r $O/branding/sddm/nyxor /usr/share/sddm/themes/
+cp -r $O/branding/plymouth/nyxor /usr/share/plymouth/themes/
+cp $O/branding/wallpapers/*.jpg /usr/share/wallpapers/NYXOR/ 2>/dev/null || true
+mkdir -p /usr/local/share/fonts/nyxor && cp $O/assets/fonts/*.ttf /usr/local/share/fonts/nyxor/ && fc-cache -f >/dev/null 2>&1 || true
+find $O -name '__pycache__' -prune -exec rm -rf {} +
+chmod -R go-w $O

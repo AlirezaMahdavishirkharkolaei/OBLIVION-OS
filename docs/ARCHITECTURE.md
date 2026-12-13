@@ -1,14 +1,14 @@
-# OBLIVION OS Architecture
+# NYXOR Architecture
 
-OBLIVION OS is **not** a new kernel or desktop environment. It is a Debian Stable (13
-"trixie") live system with KDE Plasma, on top of which runs the **OBLIVION Command Center**:
+NYXOR is **not** a new kernel or desktop environment. It is a Debian Stable (13
+"trixie") live system with KDE Plasma, on top of which runs the **NYXOR Command Center**:
 a fullscreen Qt 6 / QML shell with a Python backend.
 
 ```
 +---------------------------------------------------------------+
-|  Boot: GRUB/isolinux -> Plymouth "oblivion" theme             |
-|  Login: SDDM with "oblivion" QML greeter (PAM)                |
-|  Session: "OBLIVION Command Center" (KWin + oblivion shell)   |
+|  Boot: GRUB/isolinux -> Plymouth "nyxor" theme             |
+|  Login: SDDM with "nyxor" QML greeter (PAM)                |
+|  Session: "NYXOR Command Center" (KWin + nyxor shell)   |
 |           or Plasma with the shell autostarted                |
 +---------------------------------------------------------------+
 |  UI layer           frontend/qml  (screens, panels, widgets)  |
@@ -41,9 +41,9 @@ a fullscreen Qt 6 / QML shell with a Python backend.
 | Network | `backend/networking/network_info.py` | Read-only queries. Active discovery only on explicit click, only private subnets, nmap `-sn`. |
 | Security tools | `backend/security` | `security_status.py` read-only posture checks; `pentest.py` tool registry, fixed scan profiles, authorization gate. |
 | AI | `backend/ai` | `safety.py` classifies requests into 5 categories; `assistant.py` pipeline; `tools.py` read-only adapters; `providers.py` offline / OpenAI-compatible / Anthropic. |
-| Configuration | `config/default.yaml` + `~/.config/oblivion-os/config.yaml` | Only known keys accepted; secrets never stored in config. |
-| Logging | `~/.local/state/oblivion-os/oblivion.log` | Rotating, 3 x 1 MB. |
-| Persistence | `~/.local/share/oblivion-os/oblivion.db` | SQLite: events, scans, AI history, app usage, evidence. Mode 0600. |
+| Configuration | `config/default.yaml` + `~/.config/nyxor/config.yaml` | Only known keys accepted; secrets never stored in config. |
+| Logging | `~/.local/state/nyxor/nyxor.log` | Rotating, 3 x 1 MB. |
+| Persistence | `~/.local/share/nyxor/nyxor.db` | SQLite: events, scans, AI history, app usage, evidence. Mode 0600. |
 
 ## Key decisions
 
@@ -52,11 +52,11 @@ a fullscreen Qt 6 / QML shell with a Python backend.
 2. **Embedded terminal = real PTY + pyte, rendered in QML.** A `QTermWidget` QML binding is
    not packaged for Qt 6 in Debian; pyte gives full VT100/xterm emulation of a real shell.
    Konsole is still installed and launchable from the dock for heavy terminal work.
-3. **Login is done by SDDM**, the real display manager, with an OBLIVION QML theme. The
+3. **Login is done by SDDM**, the real display manager, with an NYXOR QML theme. The
    in-shell lock screen authenticates through PAM as well. No credentials are stored.
 4. **Boot splash is a Plymouth theme**; the in-app boot sequence then runs *real* startup
    checks (hardware, network, firewall, session) and shows their actual results.
-5. **Simulation mode is explicit** (`--simulate`, `OBLIVION_SIMULATION=1` or config) and the
+5. **Simulation mode is explicit** (`--simulate`, `NYXOR_SIMULATION=1` or config) and the
    UI shows a permanent "SIMULATION" badge when active.
 6. **No shell strings.** All external commands are argv lists via `backend/utils/proc.py` or
    `QProcess` with argument lists; privilege wrappers (`sudo`, `pkexec`) are refused.

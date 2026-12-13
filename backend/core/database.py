@@ -1,6 +1,6 @@
 """SQLite persistence for events, history and app usage.
 
-One small database per user in ``~/.local/share/oblivion-os/oblivion.db``.
+One small database per user in ``~/.local/share/nyxor/nyxor.db``.
 All queries are parameterised.
 """
 from __future__ import annotations
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS evidence (
 
 class Database:
     def __init__(self, path: Path | None = None):
-        self.path = Path(path) if path else paths.data_dir() / "oblivion.db"
+        self.path = Path(path) if path else paths.data_dir() / "nyxor.db"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         self._conn = sqlite3.connect(str(self.path), check_same_thread=False)

@@ -1,7 +1,7 @@
 #!/bin/sh
-# Install the Vosk speech-recognition wheel shipped in /opt/oblivion-os/vendor (offline, no pip).
+# Install the Vosk speech-recognition wheel shipped in /opt/nyxor/vendor (offline, no pip).
 set -e
-whl=$(ls /opt/oblivion-os/vendor/vosk-*.whl 2>/dev/null | head -1)
+whl=$(ls /opt/nyxor/vendor/vosk-*.whl 2>/dev/null | head -1)
 [ -n "$whl" ] || { echo "vosk wheel missing; voice input will be unavailable"; exit 0; }
 python3 - "$whl" <<'PY'
 import sys, zipfile

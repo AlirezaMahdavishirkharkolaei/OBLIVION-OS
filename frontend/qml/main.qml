@@ -10,7 +10,7 @@ import "screens"
 
 ApplicationWindow {
     id: win
-    title: "OBLIVION OS"
+    title: "NYXOR"
     width: LaunchOptions.width
     height: LaunchOptions.height
     minimumWidth: 1280
@@ -28,7 +28,7 @@ ApplicationWindow {
 
     // ---------------------------------------------------------------- config
     function syncTheme() {
-        Theme.name = App.cfg("appearance.theme") || "oblivion-dark"
+        Theme.name = App.cfg("appearance.theme") || "nyxor-dark"
         Theme.glow = App.cfg("appearance.glow_intensity")
         Theme.panelOpacity = App.cfg("appearance.panel_opacity")
         Theme.reducedMotion = App.cfg("accessibility.reduced_motion")

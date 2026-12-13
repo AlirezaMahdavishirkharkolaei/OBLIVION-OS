@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pre-flight checks for building the OBLIVION OS live ISO. Read-only: changes nothing.
+# Pre-flight checks for building the NYXOR live ISO. Read-only: changes nothing.
 # Exit code 0 = ready to build, 1 = blocking problems found.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -31,9 +31,9 @@ if command -v curl >/dev/null; then
 else note "curl missing; mirror reachability not checked"; fi
 
 echo "== Project"
-for f in live-build/auto/config live-build/config/package-lists/oblivion.list.chroot \
-         branding/sddm/oblivion/Main.qml branding/plymouth/oblivion/oblivion.plymouth \
-         packaging/bin/oblivion packaging/xsessions/oblivion.desktop backend/app.py frontend/qml/main.qml; do
+for f in live-build/auto/config live-build/config/package-lists/nyxor.list.chroot \
+         branding/sddm/nyxor/Main.qml branding/plymouth/nyxor/nyxor.plymouth \
+         packaging/bin/nyxor packaging/xsessions/nyxor.desktop backend/app.py frontend/qml/main.qml; do
   [ -e "$ROOT/$f" ] && ok "$f" || bad "missing $f"
 done
 n=$(ls "$ROOT"/branding/wallpapers/*.jpg 2>/dev/null | wc -l)

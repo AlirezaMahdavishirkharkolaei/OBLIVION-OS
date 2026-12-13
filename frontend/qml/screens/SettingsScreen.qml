@@ -40,7 +40,7 @@ Item {
                         width: parent.width; visible: root.section === 0; spacing: Theme.sp(3)
                         SectionLabel { text: "Theme" }
                         Row { spacing: Theme.sp(2)
-                            Repeater { model: [["oblivion-dark", "Oblivion Dark"], ["oblivion-midnight", "Oblivion Midnight"], ["high-contrast", "High Contrast"]]
+                            Repeater { model: [["nyxor-dark", "Nyxor Dark"], ["nyxor-midnight", "Nyxor Midnight"], ["high-contrast", "High Contrast"]]
                                 NeonButton { text: modelData[1]; variant: "ghost"; checked: Theme.name === modelData[0]; onClicked: root.set("appearance.theme", modelData[0]) } } }
                         SectionLabel { text: "Wallpaper" }
                         Flow { Layout.fillWidth: true; spacing: Theme.sp(2)
@@ -96,10 +96,10 @@ Item {
                     // 4 Privacy
                     ColumnLayout {
                         width: parent.width; visible: root.section === 4; spacing: Theme.sp(3)
-                        OSwitch { Layout.fillWidth: true; text: "Save AI conversation history"; description: "Stored locally in ~/.local/share/oblivion-os/oblivion.db (mode 600)."
+                        OSwitch { Layout.fillWidth: true; text: "Save AI conversation history"; description: "Stored locally in ~/.local/share/nyxor/nyxor.db (mode 600)."
                                   checked: App.cfg("privacy.save_ai_history"); onToggled: (c) => root.set("privacy.save_ai_history", c) }
                         NeonButton { text: "Delete AI history"; icon: "trash"; variant: "danger"; onClicked: { AI.clearHistory(); App.postNotification("ok", "Privacy", "AI history deleted") } }
-                        BodyText { muted: true; Layout.fillWidth: true; text: "OBLIVION OS sends no telemetry. Network AI providers are only contacted when you disable offline-only mode." }
+                        BodyText { muted: true; Layout.fillWidth: true; text: "NYXOR sends no telemetry. Network AI providers are only contacted when you disable offline-only mode." }
                     }
                     // 5 AI provider
                     ColumnLayout {
@@ -124,7 +124,7 @@ Item {
                             SectionLabel { text: "API key" }
                             RowLayout { Layout.fillWidth: true
                                 OTextField { id: keyField; Layout.fillWidth: true; echoMode: TextInput.Password
-                                             placeholderText: AI.hasApiKey(envName.text) ? "•••• stored / set in environment" : "Paste key (saved to ~/.config/oblivion-os/secrets, mode 600)" }
+                                             placeholderText: AI.hasApiKey(envName.text) ? "•••• stored / set in environment" : "Paste key (saved to ~/.config/nyxor/secrets, mode 600)" }
                                 NeonButton { text: "Save key"; enabled: keyField.text.length > 0
                                              onClicked: { var ok = AI.saveApiKey(envName.text, keyField.text); keyField.text = ""; App.postNotification(ok ? "ok" : "warning", "API key", ok ? "Saved outside the config file" : "Could not save") } } }
                         }
@@ -141,8 +141,8 @@ Item {
                     // 7 System
                     ColumnLayout {
                         width: parent.width; visible: root.section === 7; spacing: Theme.sp(1)
-                        Image { source: App.assetsUrl + "/branding/logos/oblivion-logo.svg"; Layout.preferredWidth: Theme.sp(110); Layout.preferredHeight: Theme.sp(30); fillMode: Image.PreserveAspectFit; sourceSize.width: 900 }
-                        KeyValue { Layout.fillWidth: true; label: "OBLIVION OS version"; value: App.version }
+                        Image { source: App.assetsUrl + "/branding/logos/nyxor-logo.svg"; Layout.preferredWidth: Theme.sp(110); Layout.preferredHeight: Theme.sp(30); fillMode: Image.PreserveAspectFit; sourceSize.width: 900 }
+                        KeyValue { Layout.fillWidth: true; label: "NYXOR version"; value: App.version }
                         KeyValue { Layout.fillWidth: true; label: "Mode"; value: App.simulation ? "SIMULATION" : "Live" }
                         KeyValue { Layout.fillWidth: true; label: "Host"; value: root.hw.hostname || "" }
                         KeyValue { Layout.fillWidth: true; label: "Operating system"; value: root.hw.os || "" }
@@ -156,5 +156,5 @@ Item {
             }
         }
     }
-    ConfirmDialog { id: resetDlg; title: "Reset settings"; message: "Restore every OBLIVION OS setting to its default value?"; confirmText: "Reset"; onAccepted: App.resetConfig() }
+    ConfirmDialog { id: resetDlg; title: "Reset settings"; message: "Restore every NYXOR setting to its default value?"; confirmText: "Reset"; onAccepted: App.resetConfig() }
 }

@@ -1,6 +1,6 @@
 # Security model
 
-OBLIVION OS is a defensive and authorized-assessment environment. The command center is
+NYXOR is a defensive and authorized-assessment environment. The command center is
 designed so that nothing risky happens without a clear, deliberate action by the user.
 
 ## Principles
@@ -19,7 +19,7 @@ designed so that nothing risky happens without a clear, deliberate action by the
 5. **No fake data.** Values that cannot be read are shown as N/A. Simulation mode is opt-in
    and carries a permanent SIMULATION badge.
 6. **Secrets stay out of source and config.** AI API keys come from an environment variable
-   or a `0600` file under `~/.config/oblivion-os/secrets/`; the file is refused if its permissions are looser.
+   or a `0600` file under `~/.config/nyxor/secrets/`; the file is refused if its permissions are looser.
 7. **Local first.** The AI assistant is offline by default. A remote provider is only used if
    you select one and turn off "offline only"; it then receives your question plus a short
    read-only system summary, never files or credentials.

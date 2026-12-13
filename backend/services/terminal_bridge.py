@@ -10,7 +10,7 @@ from PySide6.QtCore import QObject, QSocketNotifier, QTimer, Signal, Slot
 
 from ..terminal.pty_session import PtySession, available_shells, default_shell
 
-log = logging.getLogger("oblivion.terminal")
+log = logging.getLogger("nyxor.terminal")
 
 
 class TerminalBridge(QObject):

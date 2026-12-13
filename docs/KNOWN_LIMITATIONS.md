@@ -4,7 +4,7 @@
 
 1. **The live ISO is built and boots to SDDM in QEMU, but has not been tried on a real USB
    stick or real hardware.** It is built by `.github/workflows/build-iso.yml`. The QEMU test boots
-   the kernel directly, so the GRUB/isolinux menu and the autologin into the OBLIVION session
+   the kernel directly, so the GRUB/isolinux menu and the autologin into the NYXOR session
    still need a check on screen.
 2. Persistence and LUKS-encrypted persistence are configured on the boot line but untested.
 3. Secure Boot has not been tested.
@@ -32,8 +32,8 @@
   The Pentest screen lists them as "not installed" and launches them if the user installs them.
 - **Firewall status** may read "unknown" without root, because nftables/ufw state needs privileges.
 - **Temperatures, GPU, fan, battery, Wi-Fi** show N/A where the hardware or driver exposes nothing.
-- **Bootloader menu** (GRUB/isolinux) uses live-build's default look, not OBLIVION branding.
-- **Wayland**: the OBLIVION session uses KWin on X11. Running the app inside a Plasma Wayland
+- **Bootloader menu** (GRUB/isolinux) uses live-build's default look, not NYXOR branding.
+- **Wayland**: the NYXOR session uses KWin on X11. Running the app inside a Plasma Wayland
   session works as a normal window/fullscreen app, but the dedicated session is X11.
 - **Embedded terminal** is a pyte-based emulator: good for shells and most TUI programs, but
   not a full Konsole replacement (no images, no ligatures, limited mouse reporting). Konsole is

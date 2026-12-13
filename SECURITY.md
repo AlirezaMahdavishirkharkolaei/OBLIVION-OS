@@ -16,7 +16,7 @@ and anything that requires physical access to an unlocked live session.
 
 ## Responsible use
 
-OBLIVION OS includes network and web assessment tools. Use them only on systems you own
+NYXOR includes network and web assessment tools. Use them only on systems you own
 or are explicitly authorized in writing to test. The application enforces an authorization
 step before any active scan, but legal responsibility stays with the operator.
 

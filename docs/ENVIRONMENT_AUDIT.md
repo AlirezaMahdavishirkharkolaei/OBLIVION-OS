@@ -32,7 +32,7 @@ target Live USB machine. Everything below describes the development environment 
 2. The Debian Live ISO **cannot be built in this container** because Debian package
    mirrors are unreachable. The build scripts are written and statically checked, and must
    be run on a Debian machine with internet access (see `docs/LIVE_USB.md`).
-3. Because no ISO is built here, **no boot test has been performed**. OBLIVION OS must not be
+3. Because no ISO is built here, **no boot test has been performed**. NYXOR must not be
    described as USB-ready until `scripts/build-live-iso.sh` and `scripts/verify-live-image.sh`
    have been run successfully and the image has booted in QEMU/real hardware.
 4. Temperatures, GPU and Wi-Fi are unavailable here; the UI shows N/A, which is the

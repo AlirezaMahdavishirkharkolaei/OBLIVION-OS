@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=XSession
-Name=OBLIVION Command Center
-Comment=KWin + OBLIVION fullscreen command center
-Exec=/usr/bin/oblivion-session
-DesktopNames=KDE;OBLIVION

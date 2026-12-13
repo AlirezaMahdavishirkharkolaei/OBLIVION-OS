@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procedurally generate OBLIVION OS wallpapers and background elements.
+"""Procedurally generate NYXOR wallpapers and background elements.
 
 No external images or image-generation services are used: everything is
 drawn with QPainter + numpy, deterministically (fixed seeds), so the assets
@@ -410,7 +410,7 @@ def dotted_globe(size: int) -> QImage:
 
 
 RINGS_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
-<title>OBLIVION OS - holographic rings element</title>
+<title>NYXOR - holographic rings element</title>
 <g fill="none" stroke="#00D9FF" stroke-linecap="butt">
  <circle cx="400" cy="400" r="380" stroke-opacity="0.25" stroke-width="1"/>
  <circle cx="400" cy="400" r="340" stroke-opacity="0.6" stroke-width="6" stroke-dasharray="180 40 60 40"/>

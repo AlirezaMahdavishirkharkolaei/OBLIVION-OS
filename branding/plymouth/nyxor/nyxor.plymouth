@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=NYXOR
+Description=NYXOR boot splash - logo, cyan progress bar and status messages
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/nyxor
+ScriptFile=/usr/share/plymouth/themes/nyxor/nyxor.script

@@ -36,4 +36,4 @@ jobs:
       - name: Run tests
         env:
           QT_QPA_PLATFORM: offscreen
-        run: OBLIVION_VOICE_MODELS=$HOME/voice python -m pytest -q -rs
+        run: NYXOR_VOICE_MODELS=$HOME/voice python -m pytest -q -rs

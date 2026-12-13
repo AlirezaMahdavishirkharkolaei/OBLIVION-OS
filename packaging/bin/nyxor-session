@@ -1,8 +1,8 @@
 #!/bin/sh
-# X11 session: KWin window manager + OBLIVION command center (fullscreen).
-# Selected from the SDDM session menu as "OBLIVION Command Center".
+# X11 session: KWin window manager + NYXOR command center (fullscreen).
+# Selected from the SDDM session menu as "NYXOR Command Center".
 export XDG_CURRENT_DESKTOP=KDE
-export XDG_SESSION_DESKTOP=oblivion
+export XDG_SESSION_DESKTOP=nyxor
 export KDE_FULL_SESSION=true
 export QT_QPA_PLATFORMTHEME=kde
 if command -v kwin_x11 >/dev/null 2>&1; then
@@ -13,4 +13,4 @@ fi
 # NetworkManager tray/applet and polkit agent for user-confirmed privileged actions
 command -v nm-applet >/dev/null 2>&1 && nm-applet >/dev/null 2>&1 &
 [ -x /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 ] && /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 &
-exec /usr/bin/oblivion
+exec /usr/bin/nyxor

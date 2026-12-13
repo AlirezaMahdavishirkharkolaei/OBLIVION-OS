@@ -1,4 +1,4 @@
-# OBLIVION command center runtime
+# NYXOR command center runtime
 python3
 python3-psutil
 python3-yaml

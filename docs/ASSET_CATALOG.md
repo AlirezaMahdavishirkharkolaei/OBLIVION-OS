@@ -9,11 +9,11 @@ no AI-generated images, no third-party artwork other than the OFL fonts.
 
 | File | Use |
 |---|---|
-| `oblivion-logo.svg` | Full logo: mark + wordmark + tagline |
-| `oblivion-mark.svg` | Mark only (top bar, about) |
-| `oblivion-icon.svg` | App icon / favicon, square |
-| `oblivion-logo-mono.svg` | Single-colour version for print and light backgrounds |
-| `oblivion-boot-logo.svg` | Large mark for the boot sequence and Plymouth |
+| `nyxor-logo.svg` | Full logo: mark + wordmark + tagline |
+| `nyxor-mark.svg` | Mark only (top bar, about) |
+| `nyxor-icon.svg` | App icon / favicon, square |
+| `nyxor-logo-mono.svg` | Single-colour version for print and light backgrounds |
+| `nyxor-boot-logo.svg` | Large mark for the boot sequence and Plymouth |
 
 ## Wallpapers (`branding/wallpapers`)
 
@@ -55,8 +55,8 @@ the assistant state and honour reduced motion.
 
 | Path | Content |
 |---|---|
-| `branding/plymouth/oblivion/` | Plymouth script theme: logo, title, tagline, progress bar, password prompt for encrypted persistence |
-| `branding/sddm/oblivion/` | SDDM Qt 6 greeter theme (QML), background, logo, fonts |
+| `branding/plymouth/nyxor/` | Plymouth script theme: logo, title, tagline, progress bar, password prompt for encrypted persistence |
+| `branding/sddm/nyxor/` | SDDM Qt 6 greeter theme (QML), background, logo, fonts |
 
 ## Fonts (`assets/fonts`)
 

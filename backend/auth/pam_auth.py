@@ -5,7 +5,7 @@ conversation callback and never stored, logged or written to disk; the
 Python string reference is dropped immediately after the call.
 
 The real display-manager login on the Live system is handled by SDDM with
-the OBLIVION greeter theme (branding/sddm), which also authenticates via PAM.
+the NYXOR greeter theme (branding/sddm), which also authenticates via PAM.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import logging
 import pwd
 import os
 
-log = logging.getLogger("oblivion.auth")
+log = logging.getLogger("nyxor.auth")
 
 PAM_PROMPT_ECHO_OFF = 1
 PAM_PROMPT_ECHO_ON = 2

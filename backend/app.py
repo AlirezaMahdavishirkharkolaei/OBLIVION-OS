@@ -1,4 +1,4 @@
-"""OBLIVION OS command-center entry point.
+"""NYXOR command-center entry point.
 
     python -m backend.app [--simulate] [--windowed] [--size 1366x768]
                           [--no-boot] [--lock] [--screenshots DIR]
@@ -28,14 +28,14 @@ from .services.terminal_bridge import TerminalBridge
 from .services.domain_bridges import (AIBridge, AppsBridge, BlueTeamBridge, FilesBridge, ForensicsBridge, NetworkBridge,
                                       PentestBridge, SecurityBridge)
 
-log = logging.getLogger("oblivion")
+log = logging.getLogger("nyxor")
 
 SCREENS = ["desktop", "terminal", "files", "network", "security", "pentest", "forensics",
            "monitor", "assistant", "apps", "settings"]
 
 
 def parse_args(argv=None):
-    p = argparse.ArgumentParser(prog="oblivion", description="OBLIVION OS command center")
+    p = argparse.ArgumentParser(prog="nyxor", description="NYXOR command center")
     p.add_argument("--simulate", action="store_true", help="use clearly-labelled synthetic metrics")
     p.add_argument("--windowed", action="store_true", help="run in a window instead of fullscreen")
     p.add_argument("--size", default="", help="window size WxH, e.g. 1366x768")
@@ -82,24 +82,24 @@ def main(argv=None) -> int:
     setup_logging(args.verbose)
     paths.ensure_dirs()
     config = Config()
-    simulation = args.simulate or os.environ.get("OBLIVION_SIMULATION") == "1" \
+    simulation = args.simulate or os.environ.get("NYXOR_SIMULATION") == "1" \
         or config.get("mode.data_source") == "simulation"
 
     QQuickStyle.setStyle("Basic")
-    if os.environ.get("OBLIVION_SOFTWARE_RENDER") == "1":
+    if os.environ.get("NYXOR_SOFTWARE_RENDER") == "1":
         os.environ.setdefault("QT_QUICK_BACKEND", "software")
     app = QGuiApplication(sys.argv[:1])
-    app.setApplicationName("OBLIVION OS")
-    app.setOrganizationName("oblivion-os")
+    app.setApplicationName("NYXOR")
+    app.setOrganizationName("nyxor")
     app.setApplicationVersion(VERSION)
-    icon = paths.BRANDING_DIR / "logos" / "oblivion-icon.svg"
+    icon = paths.BRANDING_DIR / "logos" / "nyxor-icon.svg"
     if icon.exists():
         app.setWindowIcon(QIcon(str(icon)))
     fams = load_fonts()
     log.info("Loaded fonts: %s", ", ".join(fams) or "none")
 
     db = Database()
-    db.add_event("info", "system", f"OBLIVION OS {VERSION} started ({'simulation' if simulation else 'live'} mode)")
+    db.add_event("info", "system", f"NYXOR {VERSION} started ({'simulation' if simulation else 'live'} mode)")
 
     bridges = {}
     bridges["App"] = AppBridge(config, db, simulation)
@@ -182,7 +182,7 @@ def main(argv=None) -> int:
     app.processEvents()
     bridges["Terminal"].shutdown()
     bridges["AI"].shutdown()
-    db.add_event("info", "system", "OBLIVION OS shut down")
+    db.add_event("info", "system", "NYXOR shut down")
     if errors:
         log.warning("QML warnings during run:\n%s", "\n".join(errors[:50]))
     db.close()

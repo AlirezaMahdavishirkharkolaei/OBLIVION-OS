@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify an OBLIVION OS ISO without writing to any device.
+# Verify an NYXOR ISO without writing to any device.
 #   scripts/verify-live-image.sh IMAGE.iso           static checks (structure, squashfs contents)
 #   scripts/verify-live-image.sh IMAGE.iso --boot    also boot it in QEMU and watch for the login manager
 set -uo pipefail
@@ -26,12 +26,12 @@ echo "== Root filesystem"
 xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs "$TMP/fs.squashfs" >/dev/null 2>&1
 if command -v unsquashfs >/dev/null && [ -f "$TMP/fs.squashfs" ]; then
   unsquashfs -l "$TMP/fs.squashfs" > "$TMP/fs.txt" 2>/dev/null
-  for p in /opt/oblivion-os/backend/app.py /opt/oblivion-os/frontend/qml/main.qml /usr/bin/oblivion \
-           /usr/bin/oblivion-session /usr/share/xsessions/oblivion.desktop \
-           /usr/share/sddm/themes/oblivion/Main.qml /usr/share/plymouth/themes/oblivion/oblivion.script \
-           /etc/sddm.conf.d/oblivion.conf /usr/bin/sddm /usr/bin/startplasma-x11 /usr/bin/nmap \
-           /usr/lib/live/config/0086-oblivion-autologin /usr/lib/python3/dist-packages/vosk/libvosk.so \
-           /usr/share/oblivion-os/voice/en/conf/mfcc.conf /usr/share/oblivion-os/voice/fa/conf/mfcc.conf \
+  for p in /opt/nyxor/backend/app.py /opt/nyxor/frontend/qml/main.qml /usr/bin/nyxor \
+           /usr/bin/nyxor-session /usr/share/xsessions/nyxor.desktop \
+           /usr/share/sddm/themes/nyxor/Main.qml /usr/share/plymouth/themes/nyxor/nyxor.script \
+           /etc/sddm.conf.d/nyxor.conf /usr/bin/sddm /usr/bin/startplasma-x11 /usr/bin/nmap \
+           /usr/lib/live/config/0086-nyxor-autologin /usr/lib/python3/dist-packages/vosk/libvosk.so \
+           /usr/share/nyxor/voice/en/conf/mfcc.conf /usr/share/nyxor/voice/fa/conf/mfcc.conf \
            /usr/bin/espeak-ng /usr/bin/arecord; do
     grep -q "squashfs-root$p\$" "$TMP/fs.txt" && ok "$p" || bad "$p missing from root filesystem"
   done
@@ -53,7 +53,7 @@ if [ "$MODE" = "--boot" ]; then
   [ -s "$TMP/vmlinuz" ] || { bad "could not extract kernel"; exit 1; }
   timeout "$timeout_s" qemu-system-x86_64 -accel "$accel" -m 4096 -smp 2 -cdrom "$ISO" \
      -kernel "$TMP/vmlinuz" -initrd "$TMP/initrd.img" \
-     -append "boot=live components hostname=oblivion username=user console=tty0 console=ttyS0,115200 systemd.journald.forward_to_console=1" \
+     -append "boot=live components hostname=nyxor username=user console=tty0 console=ttyS0,115200 systemd.journald.forward_to_console=1" \
      -display none -serial file:"$log" -monitor unix:"$TMP/mon.sock",server,nowait -vga virtio -no-reboot &
   qpid=$!
   booted=0
@@ -62,7 +62,7 @@ if [ "$MODE" = "--boot" ]; then
     if grep -qE 'Started sddm.service|Started .*Simple Desktop Display Manager' "$log" 2>/dev/null; then
       booted=1; sleep "${SETTLE_SECONDS:-90}"
       # Save what the screen shows (greeter or command center) for a human to look at.
-      command -v socat >/dev/null && echo "screendump ${SHOT:-oblivion-boot.ppm}" | socat - UNIX-CONNECT:"$TMP/mon.sock" >/dev/null 2>&1
+      command -v socat >/dev/null && echo "screendump ${SHOT:-nyxor-boot.ppm}" | socat - UNIX-CONNECT:"$TMP/mon.sock" >/dev/null 2>&1
       break
     fi
     kill -0 $qpid 2>/dev/null || break
@@ -71,10 +71,10 @@ if [ "$MODE" = "--boot" ]; then
   if [ $booted = 1 ]; then ok "booted to SDDM in QEMU ($accel)"
     if grep -qE 'pam_unix\(sddm-autologin:session\): session opened for user' "$log"; then ok "automatic login (no password prompt)"
     else bad "no automatic login seen in the journal"; fi
-    if grep -q 'oblivion-session' "$log"; then ok "OBLIVION Command Center session started"
-    else bad "OBLIVION session start not seen in the journal"; fi
+    if grep -q 'nyxor-session' "$log"; then ok "NYXOR Command Center session started"
+    else bad "NYXOR session start not seen in the journal"; fi
   else bad "did not reach SDDM within ${timeout_s}s (serial log tail below)"; tail -20 "$log" 2>/dev/null; fi
-  cp "$log" "${SERIAL_LOG:-oblivion-boot-serial.log}" 2>/dev/null || true
+  cp "$log" "${SERIAL_LOG:-nyxor-boot-serial.log}" 2>/dev/null || true
 fi
 
 echo; echo "Result: $fail failure(s)."

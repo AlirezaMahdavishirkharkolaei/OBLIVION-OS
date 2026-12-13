@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the OBLIVION OS live ISO with Debian live-build.
+# Build the NYXOR live ISO with Debian live-build.
 #   scripts/build-live-iso.sh            build into live-build/build/, ISO copied to dist/
 #   scripts/build-live-iso.sh --clean    remove the previous build tree first
 # Environment: MIRROR=http://deb.debian.org/debian/  SKIP_CHECKS=1
@@ -24,8 +24,8 @@ mkdir -p "$WORK" "$DIST"
 # Fresh copy of the live-build config
 rsync -a --delete "$ROOT/live-build/auto" "$ROOT/live-build/config" "$WORK/"
 
-# Ship the application into the image at /opt/oblivion-os
-APP="$WORK/config/includes.chroot/opt/oblivion-os"
+# Ship the application into the image at /opt/nyxor
+APP="$WORK/config/includes.chroot/opt/nyxor"
 mkdir -p "$APP"
 rsync -a --delete \
   --exclude .git --exclude .venv --exclude live-build --exclude dist --exclude tests \
@@ -33,7 +33,7 @@ rsync -a --delete \
   "$ROOT/" "$APP/"
 # Default wallpaper for Plasma and SDDM
 install -Dm644 "$ROOT/branding/wallpapers/earth-horizon-1920x1080.jpg" \
-  "$WORK/config/includes.chroot/usr/share/wallpapers/OBLIVION/contents/images/1920x1080.jpg"
+  "$WORK/config/includes.chroot/usr/share/wallpapers/NYXOR/contents/images/1920x1080.jpg"
 
 # Offline voice: Vosk speech recognition (wheel) + small English and Persian models.
 # Downloaded once into .cache/ and copied into the image; nothing is fetched at runtime.
@@ -49,7 +49,7 @@ fetch "https://files.pythonhosted.org/packages/py3/v/vosk/$VOSK_WHEEL" "$VOSK_WH
   || python3 -m pip download "vosk==${VOSK_VERSION:-0.3.45}" --no-deps --only-binary=:all: -d "$CACHE"
 fetch "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip" en.zip
 fetch "https://alphacephei.com/vosk/models/vosk-model-small-fa-0.5.zip" fa.zip
-VOICE="$WORK/config/includes.chroot/usr/share/oblivion-os/voice"
+VOICE="$WORK/config/includes.chroot/usr/share/nyxor/voice"
 rm -rf "$VOICE"; mkdir -p "$VOICE"
 for lang in en fa; do
   python3 - "$CACHE/$lang.zip" "$VOICE/$lang" <<'PY'
@@ -73,7 +73,7 @@ $SUDO ./auto/build
 iso="$(ls -t "$WORK"/*.iso 2>/dev/null | head -1 || true)"
 [ -n "$iso" ] || { echo "Build finished without an ISO; see $WORK/build.log"; exit 1; }
 stamp="$(date +%Y%m%d)"
-out="$DIST/oblivion-os-$stamp-amd64.iso"
+out="$DIST/nyxor-$stamp-amd64.iso"
 cp "$iso" "$out"
 (cd "$DIST" && sha256sum "$(basename "$out")" > "$(basename "$out").sha256")
 echo "ISO: $out"

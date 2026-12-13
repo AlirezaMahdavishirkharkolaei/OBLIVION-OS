@@ -1,13 +1,14 @@
-# OBLIVION OS Design System
+# NYXOR Design System
 
 Every visual value in the command center comes from one QML singleton,
 `frontend/qml/themes/Theme.qml`. Components never hard-code colours, sizes or durations.
 
 ## Identity
 
-- Name: **OBLIVION OS**. Tagline: **ANALYZE • PROTECT • PREVAIL**.
-- Mark: a segmented outer ring, an inner ring and a core, cut by a diagonal "null blade"
-  (the slashed zero of *oblivion*). Original geometry; no characters, helmets, skulls or hooded figures.
+- Name: **NYXOR**. Tagline: **ANALYZE • PROTECT • PREVAIL**.
+- Name: **NYXOR** (wordmark with the X in cyan).
+- Mark: a segmented outer ring, an inner ring and a core, crossed by two blades that form the
+  X of NYXOR. Original geometry; no characters, helmets, skulls or hooded figures.
 - Mood: dark glass panels over a deep-space background, cyan light, thin corner brackets,
   restrained glow. Inspired by cinematic holographic interfaces, without copying any of them.
 
@@ -30,7 +31,7 @@ Semantic tokens: `surface`, `surfaceRaised`, `surfaceSunken`, `border`, `borderS
 `textPrimary`, `textSecondary`, `textMuted`, `accentSoft`, `hover`, `selected`, `disabled`.
 `stateColor(s)` maps `ok/online/healthy`, `warning/medium`, `critical/error/high`, `info` to colours.
 
-Themes: `oblivion-dark` (default), `oblivion-midnight` (bluer graphite) and `high-contrast`
+Themes: `nyxor-dark` (default), `nyxor-midnight` (bluer graphite) and `high-contrast`
 (opaque panels, 2 px borders, brighter secondary text).
 
 ## Typography

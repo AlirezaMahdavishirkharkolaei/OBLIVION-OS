@@ -1,4 +1,4 @@
-// OBLIVION OS greeter theme for SDDM (Qt 6). Authentication is performed by
+// NYXOR greeter theme for SDDM (Qt 6). Authentication is performed by
 // SDDM through PAM via sddm.login(); this file never sees stored credentials.
 import QtQuick
 import QtQuick.Controls
@@ -49,7 +49,7 @@ Rectangle {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 28 }
             spacing: 14
             Image { Layout.alignment: Qt.AlignHCenter; source: "logo.png"; Layout.preferredWidth: 96; Layout.preferredHeight: 96 }
-            Text { Layout.alignment: Qt.AlignHCenter; text: "OBLIVION <font color='#00D9FF'>OS</font>"; textFormat: Text.StyledText; color: root.soft
+            Text { Layout.alignment: Qt.AlignHCenter; text: "NY<font color='#00D9FF'>X</font>OR"; textFormat: Text.StyledText; color: root.soft
                    font { family: display.name; pixelSize: 26; bold: true; letterSpacing: 3 } }
             Text { Layout.alignment: Qt.AlignHCenter; text: "ANALYZE • PROTECT • PREVAIL"; color: root.ice; font { family: ui.name; pixelSize: 13; letterSpacing: 5 } }
             Field { id: user; Layout.fillWidth: true; placeholderText: "Username"; text: userModel && userModel.lastUser ? userModel.lastUser : ""

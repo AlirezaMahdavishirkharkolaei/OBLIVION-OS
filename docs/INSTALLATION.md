@@ -1,6 +1,6 @@
 # Installation
 
-There are three ways to use OBLIVION OS. Only the first two have been run by the project
+There are three ways to use NYXOR. Only the first two have been run by the project
 so far (see `docs/TEST_REPORT.md`).
 
 ## 1. Run the command center from source (any modern Linux)
@@ -30,7 +30,7 @@ Optional tools the screens use when present: `nmap`, `wireshark`, `nikto`, `espe
 
 ```bash
 scripts/install-deps.sh --system      # apt install python3-pyside6.* python3-psutil ... (asks first)
-packaging/bin/oblivion --windowed
+packaging/bin/nyxor --windowed
 ```
 
 ## 3. Install into an existing Debian 13 + KDE Plasma system
@@ -39,20 +39,20 @@ packaging/bin/oblivion --windowed
 sudo scripts/install.sh
 ```
 
-This copies the project to `/opt/oblivion-os`, installs `/usr/bin/oblivion`,
-`/usr/bin/oblivion-session`, the application launcher, the "OBLIVION Command Center"
+This copies the project to `/opt/nyxor`, installs `/usr/bin/nyxor`,
+`/usr/bin/nyxor-session`, the application launcher, the "NYXOR Command Center"
 X session, and the SDDM and Plymouth themes. It asks before doing anything and never
 touches disks or bootloaders. Then:
 
-- choose **OBLIVION Command Center** in the SDDM session menu, or run `oblivion` from Plasma;
+- choose **NYXOR Command Center** in the SDDM session menu, or run `nyxor` from Plasma;
 - optionally enable the themes:
-  `sudo cp packaging/sddm.conf.d/oblivion.conf /etc/sddm.conf.d/` (remove the `[Autologin]`
-  section on an installed system) and `sudo plymouth-set-default-theme -R oblivion`.
+  `sudo cp packaging/sddm.conf.d/nyxor.conf /etc/sddm.conf.d/` (remove the `[Autologin]`
+  section on an installed system) and `sudo plymouth-set-default-theme -R nyxor`.
 
 ## Command-line options
 
 ```
-oblivion [--simulate] [--windowed] [--size WxH] [--no-boot] [--lock]
+nyxor [--simulate] [--windowed] [--size WxH] [--no-boot] [--lock]
          [--screen NAME] [--screenshots DIR] [--verbose]
 ```
 
@@ -60,10 +60,10 @@ oblivion [--simulate] [--windowed] [--size WxH] [--no-boot] [--lock]
 
 | Path | Content |
 |---|---|
-| `~/.config/oblivion-os/config.yaml` | Your settings (only known keys, mode 0600) |
-| `~/.config/oblivion-os/secrets/` | Optional AI API key files (mode 0600) |
-| `~/.local/share/oblivion-os/oblivion.db` | Events, scans, AI history, evidence index |
-| `~/.local/share/oblivion-os/reports/` | Exported scan and case reports |
-| `~/.local/state/oblivion-os/oblivion.log` | Rotating log |
+| `~/.config/nyxor/config.yaml` | Your settings (only known keys, mode 0600) |
+| `~/.config/nyxor/secrets/` | Optional AI API key files (mode 0600) |
+| `~/.local/share/nyxor/nyxor.db` | Events, scans, AI history, evidence index |
+| `~/.local/share/nyxor/reports/` | Exported scan and case reports |
+| `~/.local/state/nyxor/nyxor.log` | Rotating log |
 
 On the live USB these live in RAM unless persistence is enabled.

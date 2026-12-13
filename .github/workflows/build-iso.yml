@@ -101,5 +101,5 @@ jobs:
           fi
           for f in ../boot-screen.png ../boot-serial.log; do [ -f "$f" ] && files="$files $f"; done
           gh release create "$tag" $files --repo "$GITHUB_REPOSITORY" --prerelease \
-            --title "OBLIVION OS live ISO ($tag)" \
+            --title "NYXOR live ISO ($tag)" \
             --notes "Automated build from ${GITHUB_SHA::7}. boot-screen.png and boot-serial.log are from the QEMU boot test. $note"

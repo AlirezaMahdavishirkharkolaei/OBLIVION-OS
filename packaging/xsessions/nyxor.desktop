@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=XSession
+Name=NYXOR Command Center
+Comment=KWin + NYXOR fullscreen command center
+Exec=/usr/bin/nyxor-session
+DesktopNames=KDE;NYXOR

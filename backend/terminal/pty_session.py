@@ -87,7 +87,7 @@ class PtySession:
         # Prepare everything before fork: the child only chdir()s and exec()s,
         # which keeps forkpty() safe even though the parent is multi-threaded.
         env = dict(os.environ)
-        env.update({"TERM": "xterm-256color", "COLORTERM": "truecolor", "OBLIVION_TERMINAL": "1",
+        env.update({"TERM": "xterm-256color", "COLORTERM": "truecolor", "NYXOR_TERMINAL": "1",
                     "COLUMNS": str(cols), "LINES": str(rows)})
         argv = [self.shell, "-i"]
         workdir = cwd or os.getcwd()

@@ -13,11 +13,11 @@
 | Terminal shows nothing | Check `terminal.shell` in Settings; the default is your login shell, falling back to `/bin/bash` |
 | AI says provider failed and gives an offline answer | Provider unreachable or key missing. Check Settings → AI, the base URL, and that the key file is mode 0600 |
 | "Text to speech unavailable" | Install `espeak-ng` |
-| SDDM shows the default theme | `/etc/sddm.conf.d/oblivion.conf` missing or theme not in `/usr/share/sddm/themes/oblivion` |
-| Boot splash missing | `sudo plymouth-set-default-theme -R oblivion`, and `splash` on the kernel command line |
+| SDDM shows the default theme | `/etc/sddm.conf.d/nyxor.conf` missing or theme not in `/usr/share/sddm/themes/nyxor` |
+| Boot splash missing | `sudo plymouth-set-default-theme -R nyxor`, and `splash` on the kernel command line |
 | `check-build.sh`: deb.debian.org not reachable | Network or proxy blocks the mirror; set `MIRROR=` to a reachable Debian mirror |
 | live-build fails early on a non-Debian host | Build on Debian 13 (a VM is fine); other distros ship incompatible live-build versions |
 | Persistence not used | Partition label must be exactly `persistence` and contain `persistence.conf` |
 
-Logs: `~/.local/state/oblivion-os/oblivion.log`. Start with `--verbose` for more detail.
-Reset settings: Settings → System → Reset, or delete `~/.config/oblivion-os/config.yaml`.
+Logs: `~/.local/state/nyxor/nyxor.log`. Start with `--verbose` for more detail.
+Reset settings: Settings → System → Reset, or delete `~/.config/nyxor/config.yaml`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install OBLIVION OS dependencies.
+# Install NYXOR dependencies.
 #   scripts/install-deps.sh --system   Debian 13: apt packages (needs sudo; asks first)
 #   scripts/install-deps.sh --venv     any distro: Python venv in .venv (no root)
 set -euo pipefail

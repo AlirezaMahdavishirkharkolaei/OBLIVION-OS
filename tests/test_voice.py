@@ -1,7 +1,7 @@
 """Offline voice: model discovery, TTS command, and real speech recognition.
 
 The recognition tests need a Vosk model; CI downloads the small English and
-Persian models and sets OBLIVION_VOICE_MODELS. Without models they are skipped.
+Persian models and sets NYXOR_VOICE_MODELS. Without models they are skipped.
 """
 import os
 import shutil

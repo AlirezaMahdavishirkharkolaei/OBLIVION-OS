@@ -16,7 +16,7 @@ from ..security import security_status as ss
 from ..utils import proc
 from .qt_common import jsonable, run_async
 
-log = logging.getLogger("oblivion.app")
+log = logging.getLogger("nyxor.app")
 VERSION = "0.1.0"
 
 

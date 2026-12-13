@@ -28,11 +28,11 @@ Rectangle {
         spacing: Theme.sp(root.compact ? 4 : 8)
         Row {
             spacing: Theme.sp(3)
-            Image { source: App.assetsUrl + "/branding/logos/oblivion-mark.svg"; width: Theme.sp(10); height: width; sourceSize: Qt.size(96, 96)
+            Image { source: App.assetsUrl + "/branding/logos/nyxor-mark.svg"; width: Theme.sp(10); height: width; sourceSize: Qt.size(96, 96)
                     anchors.verticalCenter: parent.verticalCenter }
-            Text { text: "OBLIVION"; color: Theme.textPrimary; anchors.verticalCenter: parent.verticalCenter
-                   font { family: Theme.displayFont; pixelSize: Theme.fontLg; weight: Font.Bold; letterSpacing: 3 }
-                   Text { text: " OS"; color: Theme.accent; anchors.left: parent.right; font: parent.font } }
+            Text { text: "NY<font color='" + Theme.accent + "'>X</font>OR"; textFormat: Text.StyledText; color: Theme.textPrimary
+                   anchors.verticalCenter: parent.verticalCenter
+                   font { family: Theme.displayFont; pixelSize: Theme.fontLg; weight: Font.Bold; letterSpacing: 4 } }
         }
         Item { Layout.preferredWidth: Theme.sp(6) }
         Badge { text: "SIMULATION"; level: "simulation"; visible: App.simulation; Accessible.name: "Simulation mode: metrics are synthetic" }

@@ -6,7 +6,7 @@
 * ``anthropic``          - Anthropic Messages API.
 
 API keys are read from an environment variable named in the config, or from
-``~/.config/oblivion-os/secrets/<ENV_NAME>`` (mode 0600).  They are never
+``~/.config/nyxor/secrets/<ENV_NAME>`` (mode 0600).  They are never
 written to the config file or logged.
 """
 from __future__ import annotations
@@ -20,10 +20,10 @@ import urllib.request
 
 from ..core import paths
 
-log = logging.getLogger("oblivion.ai.providers")
+log = logging.getLogger("nyxor.ai.providers")
 
 SYSTEM_PROMPT = (
-    "You are the OBLIVION OS assistant, built into a Linux cybersecurity workstation. "
+    "You are the NYXOR assistant, built into a Linux cybersecurity workstation. "
     "Be concise and technical. Never claim to have executed commands. When a task needs a "
     "system change, propose the exact command and say it requires the user's confirmation. "
     "Only help with security testing of systems the user is authorized to test; refuse "

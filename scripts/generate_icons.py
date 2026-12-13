@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the OBLIVION OS SVG icon family (24x24 grid, 1.6px stroke).
+"""Generate the NYXOR SVG icon family (24x24 grid, 1.6px stroke).
 
 Icons are line-art glyphs in Electric Cyan; frames/backgrounds are drawn by
 the UI. Run:  python3 scripts/generate_icons.py
@@ -77,7 +77,7 @@ ICONS = {
 
 TEMPLATE = ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
             'fill="none" stroke="{c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-            '<title>OBLIVION OS - {n}</title>{body}</svg>\n')
+            '<title>NYXOR - {n}</title>{body}</svg>\n')
 
 
 def main() -> None:

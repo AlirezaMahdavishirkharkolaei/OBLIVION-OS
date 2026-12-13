@@ -54,7 +54,7 @@ Item {
                 OTextField { id: pathField; Layout.fillWidth: true; icon: root.job.input_kind === "pcap" ? "network" : "folder"
                              placeholderText: root.job.input_kind === "pcap" ? "/path/to/capture.pcap" : "/home/user (folder or file to scan)" }
                 OTextField { id: rulesField; visible: root.job.id === "yara-scan"; Layout.preferredWidth: Theme.sp(70); icon: "file"
-                             placeholderText: "Rules: bundled OBLIVION starter rules" }
+                             placeholderText: "Rules: bundled NYXOR starter rules" }
             }
             RowLayout {
                 Layout.fillWidth: true

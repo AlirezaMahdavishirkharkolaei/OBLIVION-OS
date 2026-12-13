@@ -1,6 +1,6 @@
 """Structured, shell-free process execution.
 
-Every external command in OBLIVION OS goes through :func:`run`, which:
+Every external command in NYXOR goes through :func:`run`, which:
   * takes an argument *list* (never a shell string, ``shell=False``),
   * resolves the binary with ``shutil.which`` and fails gracefully if absent,
   * enforces a timeout,
@@ -15,7 +15,7 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 
-log = logging.getLogger("oblivion.proc")
+log = logging.getLogger("nyxor.proc")
 
 PRIVILEGE_WRAPPERS = {"sudo", "pkexec", "doas", "su"}
 

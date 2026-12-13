@@ -17,7 +17,7 @@ from dataclasses import dataclass, field, asdict
 from . import tools, docs_search, providers, persian
 from .safety import Category, classify, command_risk, is_destructive
 
-log = logging.getLogger("oblivion.ai")
+log = logging.getLogger("nyxor.ai")
 
 
 @dataclass
@@ -91,7 +91,7 @@ class Assistant:
         if cls.disallowed:
             if fa:
                 return Reply(persian.REFUSE, cls.category.value)
-            reply = Reply("I can't help with that. OBLIVION OS supports defensive work and *authorized* testing "
+            reply = Reply("I can't help with that. NYXOR supports defensive work and *authorized* testing "
                           "only - no malware, credential theft, persistence, evasion or denial-of-service.",
                           cls.category.value)
             return reply
@@ -176,7 +176,7 @@ class Assistant:
         intent = next((name for name, rx in _INTENTS if rx.search(text)), None)
         cat = category.value
         if intent == "greeting":
-            return Reply("Hello. I'm the OBLIVION assistant. I can summarise system health, explain network and "
+            return Reply("Hello. I'm the NYXOR assistant. I can summarise system health, explain network and "
                          "security state, explain commands and guide authorized testing.", cat, tool="greeting",
                          suggestions=_SUGGESTIONS)
         if intent == "help":
