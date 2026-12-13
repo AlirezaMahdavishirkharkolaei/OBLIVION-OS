@@ -34,7 +34,7 @@ def test_shellcheck_clean():
 def test_package_lists_contain_runtime():
     lists = "\n".join(p.read_text() for p in (ROOT / "live-build/config/package-lists").glob("*.list.chroot"))
     for pkg in ["kde-plasma-desktop", "sddm", "plymouth", "python3-pyside6.qtquick", "python3-psutil",
-                "python3-pyte", "nmap", "live-boot"]:
+                "python3-pyte", "nmap", "live-boot", "xinit"]:
         assert f"\n{pkg}\n" in f"\n{lists}\n", pkg
     cfg = (ROOT / "live-build/auto/config").read_text()
     assert "trixie" in cfg and "persistence" in cfg and "persistence-encryption=luks,none" in cfg
@@ -46,6 +46,8 @@ def _make_iso(tmp: Path, drop=None) -> Path:
              "usr/bin/oblivion-session", "usr/share/xsessions/oblivion.desktop",
              "usr/share/sddm/themes/oblivion/Main.qml", "usr/share/plymouth/themes/oblivion/oblivion.script",
              "etc/sddm.conf.d/oblivion.conf", "usr/bin/sddm", "usr/bin/startplasma-x11", "usr/bin/nmap",
+             "usr/bin/startx", "etc/profile.d/oblivion-autostart.sh",
+             "etc/systemd/system/getty@tty1.service.d/oblivion-autologin.conf",
              "usr/lib/python3/dist-packages/PySide6/__init__.py"]
     for f in files:
         if f != drop:

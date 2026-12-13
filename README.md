@@ -8,7 +8,7 @@ that shows real system data, embeds a real terminal, wraps common security tools
 safe workflows, and includes an offline-first AI assistant.
 
 > **Status (v0.1.0):** the command center runs and is tested (70 automated tests). The live ISO
-> is built automatically on GitHub Actions (see Releases) and boots to the login manager in QEMU.
+> is built automatically on GitHub Actions (see Releases) and boots straight to the command center (no login screen) in QEMU.
 > It has not yet been tried on real USB hardware. See [Known limitations](docs/KNOWN_LIMITATIONS.md).
 
 ![Command center](docs/screenshots/desktop.jpg)
@@ -21,7 +21,8 @@ safe workflows, and includes an offline-first AI assistant.
   Penetration Testing, Digital Forensics, System Monitor, AI Assistant, Applications, Settings.
 - **Real data only**: psutil, `/proc`, hwmon, iproute2, NetworkManager, journald. Anything
   unreadable is shown as **N/A**; an explicit, labelled simulation mode exists for demos.
-- **Real login**: SDDM with an OBLIVION greeter theme; the in-app lock screen uses PAM.
+- **No login screen on the live USB**: it logs in automatically and opens the command center.
+  Installed systems can use SDDM with the OBLIVION greeter theme; the in-app lock screen uses PAM.
 - **Safe security tooling**: posture checks, authorized-only scans with fixed nmap/nikto
   profiles, reports in Markdown/JSON, read-only forensics (hashes, metadata, timelines, log analysis).
 - **AI assistant**: offline by default; optional local (Ollama/OpenAI-compatible) or Anthropic

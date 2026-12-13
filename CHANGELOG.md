@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Live USB boots straight to the command center with no login screen: getty logs the live user
+  in on tty1 and `startx` opens the OBLIVION session. SDDM is switched off in the live image
+  (its autologin did not take effect and the greeter asked for a username and password).
+
 ## 0.1.0 – 2026-12-13
 
 First development release. Command center complete and tested; live ISO not yet built.

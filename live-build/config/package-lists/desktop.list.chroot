@@ -8,6 +8,7 @@ kwin-x11
 konsole
 dolphin
 xorg
+xinit
 xserver-xorg-video-all
 mesa-utils
 network-manager

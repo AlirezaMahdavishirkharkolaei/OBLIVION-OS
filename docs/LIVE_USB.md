@@ -23,14 +23,17 @@ scripts/verify-live-image.sh dist/oblivion-os-YYYYMMDD-amd64.iso --boot   # + QE
 `scripts/build-live-iso.sh --clean` starts from scratch.
 
 The boot test boots the image's own kernel and initrd in QEMU with a serial console,
-waits for `sddm.service`, then saves a screenshot (`oblivion-boot.ppm`) and the serial log.
+waits for the automatic login on tty1 (`getty@tty1.service`), then saves a screenshot (`oblivion-boot.ppm`) and the serial log.
 It uses a throwaway VM and writes nothing to any disk.
 
 ## 3. What is in the image
 
 - Debian 13 base, KDE Plasma (minimal), SDDM, Plymouth, NetworkManager, firmware
 - OBLIVION command center in `/opt/oblivion-os`, launcher `/usr/bin/oblivion`
-- Session "OBLIVION Command Center" (KWin + fullscreen shell), autologin for the live user `user`
+- No login screen: the live user `user` is logged in automatically on tty1 and `startx` opens the
+  "OBLIVION Command Center" session (KWin + fullscreen shell). SDDM is installed but switched off
+  in the live image. If the session closes, run `startx /usr/bin/oblivion-session` on tty1.
+  The live user's password (lock screen, `sudo` prompts) is still `live`
 - OBLIVION SDDM and Plymouth themes, wallpapers in `/usr/share/wallpapers/OBLIVION`
 - Tools from Debian (nikto comes from the non-free area): nmap, Wireshark/tshark, nikto, tcpdump, lynis, sleuthkit, testdisk,
   binwalk, yara, hashdeep, exiftool, ufw (enabled, deny incoming), cryptsetup

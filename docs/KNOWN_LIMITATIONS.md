@@ -2,9 +2,9 @@
 
 ## Not yet proven
 
-1. **The live ISO is built and boots to SDDM in QEMU, but has not been tried on a real USB
+1. **The live ISO is built and boots to the automatic login in QEMU, but has not been tried on a real USB
    stick or real hardware.** It is built by `.github/workflows/build-iso.yml`. The QEMU test boots
-   the kernel directly, so the GRUB/isolinux menu and the autologin into the OBLIVION session
+   the kernel directly, so the GRUB/isolinux menu and the start of the OBLIVION session after the automatic login
    still need a check on screen.
 2. Persistence and LUKS-encrypted persistence are configured on the boot line but untested.
 3. Secure Boot has not been tested.
