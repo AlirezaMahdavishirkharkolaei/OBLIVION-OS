@@ -333,6 +333,17 @@ class PentestBridge(QObject):
         return jsonable(pt.wifi_interfaces())
 
     @Slot(result="QVariant")
+    def lastWifi(self):
+        """The most recent stored Wi-Fi survey, so the panel shows it again on reopen."""
+        import json as _json
+        for r in self._db.query("SELECT data FROM scans WHERE tool = 'wifi' AND data IS NOT NULL ORDER BY ts DESC LIMIT 1"):
+            try:
+                return jsonable(_json.loads(r["data"]).get("wifi", {}).get("networks", []))
+            except ValueError:
+                return []
+        return []
+
+    @Slot(result="QVariant")
     def router(self):
         """The current default gateway (the router) and connected Wi-Fi name, so
         the user knows which address to scan for router CVEs."""

@@ -181,3 +181,14 @@ def test_analysis_bridge_end_to_end(env, tmp_path):
     for fmt in ("html", "pdf"):
         path = b.exportReport(fmt, "Lab")
         assert not path.startswith("Error") and os.path.getsize(path) > 1000
+
+
+def test_last_wifi_returns_latest_survey(env):
+    import json
+    from backend.services.domain_bridges import PentestBridge
+    cfg, db = env
+    nets = [{"ssid": "A", "security": "Open", "open": True}, {"ssid": "B", "security": "WPA2", "open": False}]
+    db.add_scan(tool="wifi", profile="wifi-survey", target="wlan0", authorized_by="x - y", exit_code=0,
+                duration=0.0, output="{}", data=json.dumps({"wifi": {"networks": nets}}))
+    b = PentestBridge(db, cfg)
+    assert [n["ssid"] for n in b.lastWifi()] == ["A", "B"]
