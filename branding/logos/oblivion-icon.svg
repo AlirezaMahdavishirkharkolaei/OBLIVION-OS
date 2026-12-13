@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+<title>OBLIVION OS - application icon</title>
+<defs>
+  <linearGradient id="ring" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#126B91"/><stop offset="0.55" stop-color="#00D9FF"/><stop offset="1" stop-color="#73E8FF"/>
+  </linearGradient>
+  <linearGradient id="blade" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#126B91"/><stop offset="0.5" stop-color="#EAF7FC"/><stop offset="1" stop-color="#73E8FF"/>
+  </linearGradient>
+  <radialGradient id="core"><stop offset="0" stop-color="#EAF7FC"/><stop offset="0.45" stop-color="#73E8FF"/><stop offset="1" stop-color="#00D9FF" stop-opacity="0.15"/></radialGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="100" cy="100" r="98" fill="#05090D"/>
+<g filter="url(#glow)"><g id="mark">
+  <!-- outer segmented ring: four arcs with angled gaps -->
+  <g fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="butt">
+    <path d="M 100 22 A 78 78 0 0 1 171.9 70.2"/>
+    <path d="M 176.6 87.5 A 78 78 0 0 1 112.9 176.9"/>
+    <path d="M 100 178 A 78 78 0 0 1 28.1 129.8"/>
+    <path d="M 23.4 112.5 A 78 78 0 0 1 87.1 23.1"/>
+  </g>
+  <!-- inner thin ring with circuit ticks -->
+  <circle cx="100" cy="100" r="58" fill="none" stroke="url(#ring)" stroke-width="3" opacity="0.85"/>
+  <g stroke="#73E8FF" stroke-width="3" stroke-linecap="round" opacity="0.9">
+    <path d="M100 42v9M100 149v9M42 100h9M149 100h9"/>
+  </g>
+  <!-- core -->
+  <circle cx="100" cy="100" r="16" fill="url(#core)"/>
+  <circle cx="100" cy="100" r="25" fill="none" stroke="#00D9FF" stroke-width="2" opacity="0.6"/>
+  <!-- the null blade -->
+  <path d="M 49 158 L 147 32 L 163 27 L 158 43 L 61 168 L 45 173 Z" fill="url(#blade)"/>
+</g></g>
+</svg>
