@@ -5,3 +5,4 @@ __pycache__/
 live-build/build/
 *.iso
 *.tmp
+dist/

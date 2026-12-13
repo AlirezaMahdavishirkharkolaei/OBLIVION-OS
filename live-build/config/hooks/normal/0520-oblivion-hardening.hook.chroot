@@ -1,0 +1,10 @@
+#!/bin/sh
+# Conservative live defaults: firewall on with deny-incoming, no SSH server installed.
+set -e
+if command -v ufw >/dev/null 2>&1; then
+  sed -i 's/^ENABLED=no/ENABLED=yes/' /etc/ufw/ufw.conf || true
+  sed -i 's/^DEFAULT_INPUT_POLICY=.*/DEFAULT_INPUT_POLICY="DROP"/' /etc/default/ufw || true
+fi
+# Let the live user capture packets without root (Wireshark group).
+echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
+dpkg-reconfigure -f noninteractive wireshark-common || true

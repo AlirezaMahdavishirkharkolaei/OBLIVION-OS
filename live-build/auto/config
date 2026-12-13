@@ -1,0 +1,23 @@
+#!/bin/sh
+# OBLIVION OS live-build configuration (Debian 13 "trixie", amd64, hybrid ISO).
+set -e
+lb config noauto \
+  --mode debian \
+  --distribution trixie \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free-firmware" \
+  --binary-images iso-hybrid \
+  --bootloaders "grub-efi,syslinux" \
+  --debian-installer none \
+  --iso-application "OBLIVION OS" \
+  --iso-publisher "OBLIVION OS project" \
+  --iso-volume "OBLIVION_OS" \
+  --image-name "oblivion-os" \
+  --memtest none \
+  --security true \
+  --updates true \
+  --apt-recommends false \
+  --firmware-binary true \
+  --firmware-chroot true \
+  --bootappend-live "boot=live components quiet splash hostname=oblivion username=user locales=en_US.UTF-8 persistence persistence-encryption=luks,none" \
+  "${@}"

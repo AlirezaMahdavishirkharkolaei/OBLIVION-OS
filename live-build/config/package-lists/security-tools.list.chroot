@@ -1,0 +1,20 @@
+# Security, network and forensics tools available in Debian main.
+# Burp Suite, OWASP ZAP and Metasploit are not in Debian main; the UI reports them as "not installed".
+nmap
+wireshark
+tshark
+nikto
+tcpdump
+netcat-openbsd
+whois
+dnsutils
+traceroute
+ufw
+lynis
+sleuthkit
+testdisk
+binwalk
+yara
+hashdeep
+exiftool
+cryptsetup

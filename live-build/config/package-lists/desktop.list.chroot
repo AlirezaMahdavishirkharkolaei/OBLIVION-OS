@@ -1,0 +1,17 @@
+# KDE Plasma desktop (minimal) + display manager + boot splash
+kde-plasma-desktop
+sddm
+sddm-theme-breeze
+plymouth
+plymouth-themes
+kwin-x11
+konsole
+dolphin
+xorg
+xserver-xorg-video-all
+mesa-utils
+network-manager
+plasma-nm
+polkit-kde-agent-1
+fonts-noto-core
+pipewire-audio

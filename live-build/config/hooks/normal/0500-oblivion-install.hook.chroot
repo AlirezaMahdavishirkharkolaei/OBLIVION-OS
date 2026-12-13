@@ -1,0 +1,16 @@
+#!/bin/sh
+# Install OBLIVION launchers, session, themes and wallpapers inside the image.
+set -e
+O=/opt/oblivion-os
+install -m755 $O/packaging/bin/oblivion /usr/bin/oblivion
+install -m755 $O/packaging/bin/oblivion-session /usr/bin/oblivion-session
+install -Dm644 $O/packaging/applications/oblivion-os.desktop /usr/share/applications/oblivion-os.desktop
+install -Dm644 $O/packaging/xsessions/oblivion.desktop /usr/share/xsessions/oblivion.desktop
+install -Dm644 $O/packaging/autostart/oblivion-os.desktop /etc/xdg/autostart/oblivion-os.desktop
+mkdir -p /usr/share/sddm/themes /usr/share/plymouth/themes /usr/share/wallpapers/OBLIVION
+cp -r $O/branding/sddm/oblivion /usr/share/sddm/themes/
+cp -r $O/branding/plymouth/oblivion /usr/share/plymouth/themes/
+cp $O/branding/wallpapers/*.jpg /usr/share/wallpapers/OBLIVION/ 2>/dev/null || true
+mkdir -p /usr/local/share/fonts/oblivion && cp $O/assets/fonts/*.ttf /usr/local/share/fonts/oblivion/ && fc-cache -f >/dev/null 2>&1 || true
+find $O -name '__pycache__' -prune -exec rm -rf {} +
+chmod -R go-w $O

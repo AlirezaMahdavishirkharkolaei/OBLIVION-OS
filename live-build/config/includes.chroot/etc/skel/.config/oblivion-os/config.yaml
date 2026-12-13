@@ -1,0 +1,5 @@
+# Live-session defaults (user overrides; see /opt/oblivion-os/config/default.yaml)
+startup:
+  show_boot_sequence: true
+  require_unlock: false
+  fullscreen: true
