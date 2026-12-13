@@ -14,13 +14,11 @@ Last updated: 2026-12-13 · Version 0.1.0
 | 8 AI assistant | Done | Offline engine + optional providers; voice input not implemented |
 | 9 Animation | Done | Reduced-motion option zeroes durations and stops loops |
 | 10 Performance and fallbacks | Done | Software-rendering fallback; ~150 MB RSS |
-| 11 Live USB build | **Written, not executed** | Config + scripts statically tested; no ISO built (mirror blocked, no KVM) |
+| 11 Live USB build | Built, QEMU boot OK | GitHub Actions builds the ISO (1.6 GB), verify passes, boots to SDDM in QEMU/KVM; real USB/hardware not yet tested |
 | 12 Testing | Done | 70 tests passing; `docs/TEST_REPORT.md`, `docs/KNOWN_LIMITATIONS.md` |
 | 13 Documentation | Done | README and full docs set |
 | 14 Final integration | Done | `docs/FINAL_REPORT.md` |
 
-## Blocking item
+## Next item
 
-Build and boot-test the ISO on a Debian 13 machine with internet access:
-`scripts/check-build.sh && scripts/build-live-iso.sh && scripts/verify-live-image.sh dist/*.iso --boot`.
-Until that passes, OBLIVION OS is not USB-ready.
+Try the ISO from the latest `iso-*` release on a real USB stick: menu, autologin, persistence, LUKS persistence, Wi-Fi and sensors.

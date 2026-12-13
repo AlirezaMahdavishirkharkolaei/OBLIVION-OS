@@ -13,8 +13,9 @@ Python 3.13, PySide6 / Qt 6.12.1. See `docs/ENVIRONMENT_AUDIT.md`.
 | Every screen rendered at 1366×768 and 1920×1080 | No QML warnings or errors; screenshots checked by eye |
 | Shell scripts (`shellcheck -S warning`) | Clean |
 | SDDM greeter theme (mocked greeter API) | Loads, calls `sddm.login`, shows failure text |
-| Live ISO build | **Not run.** Debian mirror blocked in this environment |
-| Live ISO boot test (QEMU / real hardware) | **Not run.** No ISO; no KVM |
+| Live ISO build | **Built** on GitHub Actions (Debian 13 container, live-build 20250505): 1.6 GB `oblivion-os-20261213-amd64.iso`, release `iso-20261213-3` |
+| Live ISO checks | `verify-live-image.sh`: 0 failures (boot files, EFI loader, persistence option, app, themes, session, SDDM, Plasma, nmap, PySide6 in the root filesystem) |
+| Live ISO boot test | **QEMU/KVM boot reached `sddm.service`** (kernel + initrd booted directly, not through the GRUB menu). The on-screen result and real hardware are not yet checked |
 | Plymouth theme | Syntax written to the Plymouth script API; **not rendered** (needs a booted system) |
 
 ## Automated tests (tests/)
@@ -63,7 +64,7 @@ SDDM session box using the native style. All fixed and covered by the tests abov
 
 ## Not tested
 
-- Building the ISO, booting it (UEFI/BIOS, Secure Boot), persistence and encrypted persistence.
+- Booting through the GRUB/isolinux menu (UEFI/BIOS), Secure Boot, persistence and encrypted persistence, the autologin into the OBLIVION session, and real USB hardware.
 - Running on real hardware with a GPU, Wi-Fi, Bluetooth or temperature sensors.
 - KDE Plasma integration (Plasma is not installed in the container).
 - Remote AI providers against a live endpoint (only the failure fallback is tested).

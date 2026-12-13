@@ -2,10 +2,10 @@
 
 ## Not yet proven
 
-1. **The live ISO has not been built or booted.** The development environment could not
-   reach Debian mirrors and has no KVM. The configuration, hooks and scripts are written and
-   statically tested; the first real build may need fixes. OBLIVION OS must not be called
-   USB-ready until `build-live-iso.sh` and `verify-live-image.sh --boot` pass.
+1. **The live ISO is built and boots to SDDM in QEMU, but has not been tried on a real USB
+   stick or real hardware.** It is built by `.github/workflows/build-iso.yml`. The QEMU test boots
+   the kernel directly, so the GRUB/isolinux menu and the autologin into the OBLIVION session
+   still need a check on screen.
 2. Persistence and LUKS-encrypted persistence are configured on the boot line but untested.
 3. Secure Boot has not been tested.
 4. The Plymouth theme has not been seen on screen.

@@ -7,10 +7,9 @@ Debian 13 with KDE Plasma underneath, and a fullscreen Qt 6 / QML **command cent
 that shows real system data, embeds a real terminal, wraps common security tools behind
 safe workflows, and includes an offline-first AI assistant.
 
-> **Status (v0.1.0):** the command center runs and is tested (70 automated tests).
-> The live ISO configuration and build scripts are written but **the ISO has not been built
-> or boot-tested yet**, so OBLIVION OS is not yet USB-ready. See
-> [Known limitations](docs/KNOWN_LIMITATIONS.md).
+> **Status (v0.1.0):** the command center runs and is tested (70 automated tests). The live ISO
+> is built automatically on GitHub Actions (see Releases) and boots to the login manager in QEMU.
+> It has not yet been tried on real USB hardware. See [Known limitations](docs/KNOWN_LIMITATIONS.md).
 
 ![Command center](docs/screenshots/desktop.jpg)
 
