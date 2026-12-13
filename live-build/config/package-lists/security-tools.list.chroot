@@ -16,5 +16,5 @@ testdisk
 binwalk
 yara
 hashdeep
-exiftool
+libimage-exiftool-perl
 cryptsetup
