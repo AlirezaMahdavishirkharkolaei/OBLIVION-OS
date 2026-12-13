@@ -57,3 +57,12 @@
 - The CVE database is a snapshot from the ISO build date; it does not update itself offline.
 - A 4B model can be wrong. Findings, scores and remediation come from deterministic rules; the model
   explains them and answers questions.
+
+## Wi-Fi / router auditing (0.3.0)
+- The passive survey uses NetworkManager and lists only what the built-in adapter hears; it does not
+  need monitor mode. WPS-exposure, handshake capture and WPS PIN testing (Wash, Wifite, Reaver, Bully,
+  Aircrack-ng) need a monitor-mode-capable USB adapter and are launched by the operator in the terminal.
+- These active tools are only for networks you own or are authorized to test; the authorization
+  confirmation applies to them as to every other red-team tool. NYXOR ships them but never runs them for you.
+- Router CVE checks reuse the Nmap + offline-CVE path against the gateway address; accuracy depends on
+  how much the router exposes to a network scan.

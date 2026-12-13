@@ -156,10 +156,41 @@ def _journal_findings(journal: dict) -> list[Finding]:
     return out
 
 
+def _wifi_findings(wifi: dict) -> list[Finding]:
+    """Findings from a passive Wi-Fi survey: encryption, signal, (optional) WPS."""
+    out = []
+    for n in wifi.get("networks", []):
+        ssid, bssid = n.get("ssid", "?"), n.get("bssid", "")
+        sec = n.get("security", "?")
+        asset = f"{ssid} [{bssid}]"
+        if n.get("open"):
+            out.append(Finding(f"Open Wi-Fi network (no encryption): {ssid}", asset, 8.5, "wireless",
+                               evidence=f"BSSID {bssid}, channel {n.get('channel')}",
+                               recommendation="Enable WPA2 or WPA3 with a strong passphrase; never run an open network you own.",
+                               source="wifi"))
+        elif sec == "WEP":
+            out.append(Finding(f"WEP Wi-Fi network (broken encryption): {ssid}", asset, 8.0, "wireless",
+                               recommendation="WEP is trivially cracked. Switch the router to WPA2/WPA3.", source="wifi"))
+        elif sec == "WPA":
+            out.append(Finding(f"Legacy WPA (TKIP) network: {ssid}", asset, 5.5, "wireless",
+                               recommendation="Move to WPA2-AES or WPA3.", source="wifi"))
+        elif sec == "WPA2" and n.get("wps"):
+            out.append(Finding(f"WPS enabled on {ssid}", asset, 6.0, "wireless",
+                               recommendation="Disable WPS on the router; the PIN can be brute-forced.", source="wifi"))
+        if n.get("active") and sec in ("WPA2", "WPA3"):
+            out.append(Finding(f"Your network uses {sec}: {ssid}", asset, 1.0, "wireless",
+                               recommendation=("Good. " if sec == "WPA3" else "Consider WPA3 if your devices support it. ")
+                               + "Use a long, unique passphrase and keep router firmware updated.", source="wifi"))
+    return out
+
+
 def analyze(nmap: dict | None = None, nikto: dict | None = None, alerts: list | None = None,
-            pcap: dict | None = None, journal: dict | None = None, db: CveDB | None = None) -> dict:
+            pcap: dict | None = None, journal: dict | None = None, wifi: dict | None = None,
+            db: CveDB | None = None) -> dict:
     db = db or CveDB()
     findings: list[Finding] = []
+    if wifi and wifi.get("networks"):
+        findings += _wifi_findings(wifi)
     if nmap:
         findings += _service_findings(nmap, db)
     if nikto:

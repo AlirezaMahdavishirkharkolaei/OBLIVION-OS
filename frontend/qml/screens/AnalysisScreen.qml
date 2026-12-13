@@ -59,7 +59,7 @@ Item {
                                 OIcon { name: root.picked[modelData.id] ? "check" : "plus"; size: Theme.iconSm }
                                 Text { text: "#" + modelData.id + " " + modelData.profile + " · " + modelData.target; Layout.fillWidth: true; elide: Text.ElideRight
                                        color: Theme.textPrimary; font { family: Theme.uiFont; pixelSize: Theme.fontSm } }
-                                Text { text: modelData.items + (modelData.kind === "nmap" ? " ports" : modelData.kind === "nikto" ? " web" : " alerts"); color: Theme.textMuted
+                                Text { text: modelData.items + (modelData.kind === "nmap" ? " hosts" : modelData.kind === "nikto" ? " web" : modelData.kind === "wifi" ? " networks" : " alerts"); color: Theme.textMuted
                                        font { family: Theme.uiFont; pixelSize: Theme.fontXs } } }
                             MouseArea { anchors.fill: parent; onClicked: { var p = Object.assign({}, root.picked); p[modelData.id] = !p[modelData.id]; root.picked = p } }
                         }

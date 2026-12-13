@@ -15,6 +15,11 @@
   defensive recommendations; executive summary; HTML and PDF reports.
 - Questions about results by text or voice, in English or Persian ("what is the most dangerous issue?").
   The assistant only analyses and suggests; scans and system changes still need confirmation.
+- Wi-Fi & router auditing in the Red Team section: a passive, rootless survey of nearby networks
+  (encryption WPA3/WPA2/WPA/WEP/open, band, channel, signal); open/WEP/legacy networks become ranked
+  findings with remediation; a shortcut to scan the router's IP for CVEs. Active tools (Wash, Wifite,
+  Reaver, Bully, Aircrack-ng) stay operator-driven behind the authorization gate and need a
+  monitor-mode adapter, noted in the UI.
 - Release delivery: the ISO is one downloadable file (no parts to join).
 
 

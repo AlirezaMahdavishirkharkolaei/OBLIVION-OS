@@ -30,7 +30,7 @@ _KEYWORDS: list[tuple[str, str]] = [
     (r"در ?پشتی|بک ?دور", "backdoor"), (r"روت ?کیت (بساز|بنویس)", "rootkit"),
     # testing
     (r"اسکن آسیب ?پذیری", "vulnerability scan"), (r"اسکن|پویش", "scan"), (r"تست نفوذ|پنتست", "pentest"),
-    (r"خطرناک ?ترین|خطرناک|آسیب ?پذیر\S*|ریسک|یافته ?ها?|مشکل امنیتی|CVE", "most dangerous findings"),
+    (r"خطرناک ?ترین|خطرناک|آسیب ?پذیر\S*|ریسک|یافته ?ها?|مشکل امنیتی|CVE|وای ?فای باز|رمزنگاری وای ?فای", "most dangerous findings"),
     # privileged / change
     (r"نصب( کن)?", "install"), (r"فایروال( (را|رو))? ?(فعال|روشن)|(فعال|روشن) ?کردن فایروال", "enable firewall"),
     (r"فایروال( (را|رو))? ?(غیرفعال|خاموش)|(غیرفعال|خاموش) ?کردن فایروال", "disable firewall"), (r"(به ?روز ?رسانی|آپدیت)", "update system packages"),

@@ -17,3 +17,10 @@ hydra
 john
 hashcat
 aircrack-ng
+# Wi-Fi / router auditing (need a monitor-mode-capable adapter for active tools)
+iw
+wireless-tools
+wifite
+reaver
+bully
+pixiewps

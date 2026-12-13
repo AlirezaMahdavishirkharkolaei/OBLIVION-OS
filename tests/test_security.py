@@ -73,3 +73,40 @@ def test_security_checks_shape():
     for c in checks:
         assert c["state"] in ("ok", "warning", "critical", "unknown")
     assert ss.overall_state(checks) in ("ok", "warning", "critical", "unknown")
+
+
+def test_wifi_parser_and_findings():
+    from backend.security import pentest as pt
+    from backend.analysis import risk
+    lines = [
+        r"yes:HomeNet:AA\:BB\:CC\:11\:22\:33:6:2437 MHz:82:WPA2",
+        r":Guest5:AA\:BB\:CC\:11\:22\:34:36:5180 MHz:60:WPA3",
+        r":OldCafe:11\:22\:33\:44\:55\:66:11:2462 MHz:45:WEP",
+        r":FreeWiFi:22\:33\:44\:55\:66\:77:1:2412 MHz:70:",
+    ]
+    nets = pt.parse_nmcli_wifi("\n".join(lines))
+    assert len(nets) == 4
+    open_net = next(n for n in nets if n["ssid"] == "FreeWiFi")
+    assert open_net["open"] and open_net["security"] == "Open"
+    assert next(n for n in nets if n["ssid"] == "Guest5")["band"] == "5 GHz"
+    a = risk.analyze(wifi={"networks": nets})
+    titles = [f["title"] for f in a["findings"]]
+    assert any("Open Wi-Fi" in t for t in titles) and any("WEP" in t for t in titles)
+    assert any("WPA2" in t and "HomeNet" in t for t in titles)   # your own network summarised
+    assert a["overall"] in ("critical", "high")
+    assert a["findings"][0]["score"] >= a["findings"][-1]["score"]
+
+
+def test_wifi_survey_handles_missing_nmcli(monkeypatch):
+    from backend.security import pentest as pt
+    monkeypatch.setattr(pt.proc, "which", lambda n: None)
+    r = pt.survey_wifi("wlan0")
+    assert "nmcli" in r["error"].lower() or "not available" in r["error"].lower()
+    assert pt.survey_wifi("bad name!")["error"] == "Invalid interface name"
+
+
+def test_wifi_tools_are_operator_driven():
+    from backend.security import pentest as pt
+    for tid in ("wifite", "reaver", "bully", "wash", "aircrack-ng"):
+        t = next(x for x in pt.TOOLS if x.id == tid)
+        assert t.category == "wireless" and t.kind == "terminal"

@@ -199,6 +199,8 @@ class PentestBridge(QObject):
     running = Signal(bool)
     finished = Signal(int, int)        # scan id, exit code
     openInTerminal = Signal(str)
+    wifiResult = Signal("QVariant")
+    wifiBusy = Signal(bool)
 
     def __init__(self, db, config):
         super().__init__()
@@ -324,6 +326,63 @@ class PentestBridge(QObject):
         f.write_text(pt.render_report(s, fmt))
         f.chmod(0o600)
         return str(f)
+
+    # ---- Wi-Fi / router auditing
+    @Slot(result="QVariant")
+    def wifiInterfaces(self):
+        return jsonable(pt.wifi_interfaces())
+
+    @Slot(result="QVariant")
+    def router(self):
+        """The current default gateway (the router) and connected Wi-Fi name, so
+        the user knows which address to scan for router CVEs."""
+        from ..networking import network_info as ni
+        gw = ni.default_gateway() or {}
+        ssid = ""
+        try:
+            d = pt.survey_wifi("", rescan=False)
+            ssid = next((n["ssid"] for n in d.get("networks", []) if n.get("active")), "")
+        except Exception:
+            pass
+        return jsonable({"gateway": gw.get("gateway", ""), "dev": gw.get("dev", ""), "ssid": ssid})
+
+    @Slot(str, str, str, str, result=str)
+    def wifiSurvey(self, iface, operator, scope, confirmation):
+        """Passive, rootless survey of nearby Wi-Fi networks. Still behind the
+        authorization confirmation, so it is opt-in. Read-only: no monitor mode,
+        no association, no injection."""
+        if self._proc is not None:
+            return "A scan is already running"
+        auth = pt.Authorization(target=iface or "wifi", operator=operator, scope_note=scope, confirmation=confirmation)
+        ok, msg = auth.valid()
+        if not ok:
+            return msg
+        self.wifiBusy.emit(True)
+        self._db.add_event("info", "pentest", f"Wi-Fi survey on {iface or 'default'} by {operator.strip()}")
+
+        def work():
+            import json as _json
+            res = pt.survey_wifi(iface)
+            if res.get("error"):
+                return {"error": res["error"]}
+            sid = self._db.add_scan(tool="wifi", profile="wifi-survey", target=iface or "(default)",
+                                    authorized_by=f"{operator.strip()} - {scope.strip()}"[:300], exit_code=0,
+                                    duration=0.0, output=_json.dumps(res, indent=1),
+                                    data=_json.dumps({"wifi": res}))
+            return {**res, "scan_id": sid}
+
+        def done(res):
+            self.wifiBusy.emit(False)
+            self.wifiResult.emit(jsonable(res))
+            if "scan_id" in res:
+                self.finished.emit(res["scan_id"], 0)
+
+        def fail(e):
+            self.wifiBusy.emit(False)
+            self.wifiResult.emit(jsonable({"error": str(e)}))
+
+        run_async(work, done, fail)
+        return ""
 
     @Slot(str, result=str)
     def launch(self, tool_id):
@@ -465,9 +524,12 @@ class AnalysisBridge(QObject):
                 d = _json.loads(r["data"])
             except ValueError:
                 continue
-            kind = "nmap" if "nmap" in d else "nikto" if "nikto" in d else "alerts" if "alerts" in d else "?"
-            n = (d.get("nmap", {}).get("open_ports") if kind == "nmap" else len(d.get("nikto", {}).get("findings", []))
-                 if kind == "nikto" else len(d.get("alerts", [])))
+            kind = ("nmap" if "nmap" in d else "nikto" if "nikto" in d else "wifi" if "wifi" in d
+                    else "alerts" if "alerts" in d else "?")
+            n = (len(d.get("nmap", {}).get("hosts", [])) if kind == "nmap"
+                 else len(d.get("nikto", {}).get("findings", [])) if kind == "nikto"
+                 else len(d.get("wifi", {}).get("networks", [])) if kind == "wifi"
+                 else len(d.get("alerts", [])))
             out.append({"id": r["id"], "time": time.strftime("%Y-%m-%d %H:%M", time.localtime(r["ts"])),
                         "tool": r["tool"], "profile": r["profile"], "target": r["target"], "kind": kind, "items": n})
         return jsonable(out)
@@ -483,7 +545,7 @@ class AnalysisBridge(QObject):
         def work():
             import json as _json
             from ..analysis import parsers, risk, store
-            nmap, nikto, alerts = {"hosts": []}, {"target": "", "findings": []}, []
+            nmap, nikto, alerts, wifi = {"hosts": []}, {"target": "", "findings": []}, [], {"networks": []}
             for sid in ids:
                 row = self._db.scan(sid)
                 if not row or not row.get("data"):
@@ -495,10 +557,13 @@ class AnalysisBridge(QObject):
                     nikto["target"] = nikto["target"] or d["nikto"].get("target", "")
                     nikto["findings"] += d["nikto"].get("findings", [])
                 alerts += d.get("alerts", [])
+                if "wifi" in d:
+                    wifi["interface"] = d["wifi"].get("interface", wifi.get("interface", ""))
+                    wifi["networks"] += d["wifi"].get("networks", [])
             pc = parsers.analyze_pcap(pcap) if pcap else None
             jr = parsers.read_journal() if journal else None
             res = risk.analyze(nmap=nmap if nmap["hosts"] else None, nikto=nikto if nikto["findings"] else None,
-                               alerts=alerts, pcap=pc, journal=jr)
+                               alerts=alerts, pcap=pc, journal=jr, wifi=wifi if wifi["networks"] else None)
             res["sources"] = {"scans": ids, "pcap": pcap, "journal": bool(journal)}
             store.save(res)
             return res
