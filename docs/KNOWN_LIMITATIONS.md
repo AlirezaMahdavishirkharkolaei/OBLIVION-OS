@@ -13,11 +13,21 @@
 
 ## Features with limits
 
-- **Voice input** is not implemented (no offline speech-to-text engine is bundled). The
-  microphone button is disabled with an explanation. Voice output uses `espeak-ng` when installed.
+- **Voice** is fully offline: Vosk small models for English and Persian (speech-to-text) and
+  espeak-ng (speech output). Small models trade accuracy for size; noisy rooms and accents reduce
+  accuracy. espeak-ng's Persian voice is robotic. Persian answers cover the built-in intents
+  (greeting, help, system, network, processes, security, tools, time); other Persian questions get
+  a Persian fallback, or a provider answer if one is configured.
 - **AI assistant** offline engine is rule-based: intents, real system data and a search of the
   local docs. Free-form answers need a provider (local OpenAI-compatible server such as
   Ollama, or Anthropic) configured in Settings. Request classification is keyword-based.
+- **Red-team tools** from Debian are in the image (sqlmap, Hydra, John, Hashcat, Gobuster, ffuf,
+  wfuzz, DIRB, WhatWeb, sslscan, testssl.sh, DNSRecon, arp-scan, hping3, Ncat, smbclient,
+  ProxyChains, Aircrack-ng). The app only runs fixed recon/configuration profiles itself; the others
+  open in the terminal for the operator after an authorization confirmation.
+- **Blue-team tools**: ClamAV needs a signature download (`sudo freshclam`, online) before scanning;
+  Suricata and Fail2ban are installed but not started at boot; rkhunter, chkrootkit, AIDE and auditd
+  need root and are run from the terminal.
 - **Burp Suite, OWASP ZAP and Metasploit** are not in Debian main and are not in the image.
   The Pentest screen lists them as "not installed" and launches them if the user installs them.
 - **Firewall status** may read "unknown" without root, because nftables/ufw state needs privileges.

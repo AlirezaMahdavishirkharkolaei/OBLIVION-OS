@@ -1,0 +1,39 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: System packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libfontconfig1 libdbus-1-3 libpam0g \
+            espeak-ng nmap yara xorriso squashfs-tools >/dev/null
+      - name: Python packages
+        run: pip install -q -r requirements-dev.txt vosk==0.3.45
+      - name: Offline voice models (small English and Persian)
+        run: |
+          mkdir -p ~/voice && cd ~/voice
+          for m in en:vosk-model-small-en-us-0.15 fa:vosk-model-small-fa-0.5; do
+            lang=${m%%:*}; name=${m#*:}
+            curl -fsSL --retry 3 -o $lang.zip https://alphacephei.com/vosk/models/$name.zip
+            python -c "import zipfile,sys; zipfile.ZipFile('$lang.zip').extractall('.')"
+            mv $name $lang && rm $lang.zip
+          done
+          ls ~/voice/*
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: OBLIVION_VOICE_MODELS=$HOME/voice python -m pytest -q -rs

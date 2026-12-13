@@ -29,8 +29,15 @@ class Result:
     error: str = ""
 
 
+_SBIN = ("/usr/local/sbin", "/usr/sbin", "/sbin")
+
+
 def which(binary: str) -> str | None:
-    return shutil.which(binary)
+    """shutil.which that also looks in the sbin directories, which Debian leaves
+    out of normal users' PATH (lynis, ufw, aide, chkrootkit live there)."""
+    path = os.environ.get("PATH", os.defpath)
+    extra = [d for d in _SBIN if d not in path.split(os.pathsep)]
+    return shutil.which(binary, path=os.pathsep.join([path, *extra]))
 
 
 def run(args: list[str], timeout: float = 10.0, env: dict | None = None,

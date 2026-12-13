@@ -1,0 +1,9 @@
+#!/bin/sh
+# Keep the live session light: heavy or log-dependent services start only when the user asks.
+#   sudo systemctl start suricata   |   sudo systemctl start fail2ban
+set -e
+for svc in suricata fail2ban; do
+  if [ -e "/lib/systemd/system/$svc.service" ] || [ -e "/usr/lib/systemd/system/$svc.service" ]; then
+    systemctl disable "$svc.service" >/dev/null 2>&1 || true
+  fi
+done

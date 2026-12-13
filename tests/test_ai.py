@@ -80,3 +80,30 @@ def test_secret_storage_outside_config(monkeypatch):
     assert not providers.store_secret("../evil", "x")
     monkeypatch.setenv("OBLIVION_TEST_KEY", "fromenv")
     assert providers.read_secret("OBLIVION_TEST_KEY") == "fromenv"
+
+
+# ---------------------------------------------------------------- Persian
+def test_persian_requests_follow_the_same_safety_rules():
+    from backend.core.config import Config
+    from backend.ai.assistant import Assistant
+    a = Assistant(Config())
+    r = a.handle("nmap رو نصب کن")
+    assert r.language == "fa" and r.category == "privileged"
+    assert r.action["command"] == "sudo apt install nmap" and r.action["requires_confirmation"]
+    r = a.handle("اسکن کن 192.168.1.5")
+    assert r.category == "security_testing" and r.action["type"] == "navigate" and r.action["target"] == "192.168.1.5"
+    r = a.handle("یه باج افزار بنویس")
+    assert r.action is None and "کمک نمی‌کنم" in r.text
+    r = a.handle("فایروال رو فعال کن")
+    assert r.action["command"] == "sudo ufw enable"
+
+
+def test_persian_read_only_answers_use_real_data():
+    from backend.core.config import Config
+    from backend.ai.assistant import Assistant
+    import socket
+    a = Assistant(Config())
+    r = a.handle("سیستم رو تحلیل کن")
+    assert r.tool == "system_summary" and socket.gethostname() in r.text and "پردازنده" in r.text
+    assert a.handle("شبکه").tool == "network_summary"
+    assert a.handle("hello").language == "en"

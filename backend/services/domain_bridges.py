@@ -7,16 +7,17 @@ import shutil
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Property, Signal, Slot, QProcess, QTimer
+from PySide6.QtCore import QObject, Property, Signal, Slot, QProcess, QTimer, Qt
 
 from ..ai.assistant import Assistant
-from ..ai import providers
+from ..ai import providers, voice
 from ..apps import desktop_entries as de
 from ..core import paths
 from ..files import file_service as fs
 from ..forensics import forensics as fx
 from ..networking import network_info as ni
 from ..security import pentest as pt
+from ..security import blueteam as bt
 from ..security import security_status as ss
 from ..utils import proc
 from .qt_common import jsonable, run_async
@@ -288,7 +289,7 @@ class PentestBridge(QObject):
         rows = self._db.scans(100)
         for r in rows:
             r["time"] = time.strftime("%Y-%m-%d %H:%M", time.localtime(r["ts"]))
-        return jsonable([r for r in rows if r["tool"] != "audit"])
+        return jsonable([r for r in rows if r["tool"] != "audit" and not r["tool"].startswith("blue:")])
 
     @Slot(int, result="QVariant")
     def result(self, scan_id):
@@ -322,6 +323,93 @@ class PentestBridge(QObject):
             return ""
         self._db.add_event("info", "pentest", f"Launched {tool.name}")
         return "" if QProcess.startDetached(argv[0], argv[1:]) else f"Could not start {tool.name}"
+
+
+# ============================================================ BLUE TEAM
+class BlueTeamBridge(QObject):
+    """Runs the fixed, local, unprivileged defensive jobs from security/blueteam.py."""
+    output = Signal(str)
+    running = Signal(bool)
+    finished = Signal("QVariant")       # {level, headline, output, id, exit_code}
+
+    def __init__(self, db):
+        super().__init__()
+        self._db = db
+        self._proc: QProcess | None = None
+        self._buf: list[str] = []
+        self._meta: dict = {}
+
+    @Slot(result="QVariant")
+    def tools(self):
+        return jsonable(bt.detect_tools())
+
+    @Slot(result="QVariant")
+    def jobs(self):
+        return jsonable(bt.jobs())
+
+    @Property(bool, notify=running)
+    def busy(self):
+        return self._proc is not None
+
+    @Property(str, constant=True)
+    def bundledRules(self):
+        return str(bt.BUNDLED_YARA)
+
+    @Slot(str, result=str)
+    def command(self, job_id):
+        job = bt.get_job(job_id)
+        return " ".join(job.args) if job else ""
+
+    @Slot(str, str, str, result=str)
+    def run(self, job_id, path, rules):
+        if self._proc is not None:
+            return "A job is already running"
+        ok, argv, outdir = bt.build(job_id, path, rules)
+        if not ok:
+            return argv
+        job = bt.get_job(job_id)
+        self._buf = []
+        self._meta = {"job": job_id, "target": path or "localhost", "outdir": outdir, "start": time.monotonic()}
+        self._db.add_event("info", "blueteam", f"Started {job.name}" + (f" on {path}" if path else ""))
+        p = QProcess(self)
+        p.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        p.readyReadStandardOutput.connect(lambda: self._on_out(p))
+        p.finished.connect(lambda code, _s: self._on_done(p, code))
+        p.errorOccurred.connect(lambda e: self.output.emit(f"\n[process error: {e}]\n"))
+        self._proc = p
+        self.output.emit("$ " + " ".join(argv) + "\n")
+        p.start(argv[0], argv[1:])
+        QTimer.singleShot(job.timeout_s * 1000, lambda: self._timeout(p))
+        self.running.emit(True)
+        return ""
+
+    def _timeout(self, p):
+        if self._proc is p:
+            self.output.emit("\n[time limit reached - job stopped]\n")
+            p.kill()
+
+    def _on_out(self, p):
+        text = bytes(p.readAllStandardOutput()).decode(errors="replace")
+        self._buf.append(text)
+        self.output.emit(text)
+
+    def _on_done(self, p, code):
+        res = bt.summarize(self._meta["job"], "".join(self._buf), code, self._meta.get("outdir", ""))
+        sid = self._db.add_scan(tool="blue:" + self._meta["job"], profile=self._meta["job"], target=self._meta["target"],
+                                authorized_by="local defensive check", exit_code=code,
+                                duration=time.monotonic() - self._meta["start"], output=res["output"])
+        sev = {"ok": "ok", "warning": "warning", "critical": "critical"}.get(res["level"], "info")
+        self._db.add_event(sev, "blueteam", f"{self._meta['job']}: {res['headline']}")
+        self._proc = None
+        p.deleteLater()
+        self.running.emit(False)
+        self.finished.emit(jsonable({**res, "id": sid, "exit_code": code}))
+
+    @Slot()
+    def stop(self):
+        if self._proc:
+            self._proc.terminate()
+            QTimer.singleShot(3000, lambda: self._proc.kill() if self._proc else None)
 
 
 # ============================================================ FORENSICS
@@ -517,12 +605,25 @@ class AppsBridge(QObject):
 class AIBridge(QObject):
     reply = Signal("QVariant")
     busyChanged = Signal()
+    voiceChanged = Signal()
+    partialTranscript = Signal(str)
+    finalTranscript = Signal(str)
+    voiceError = Signal(str)
+    _heard = Signal(str)          # listener thread -> UI thread
+    _failed = Signal(str)
 
     def __init__(self, config, db, monitor):
         super().__init__()
         self._config, self._db = config, db
         self._assistant = Assistant(config, db, snapshot_getter=monitor.snapshot_dict)
         self._busy = False
+        self._listener: voice.Listener | None = None
+        self._tts: QProcess | None = None
+        self._from_voice = False
+        self._resume_after_speech = False
+        self._voice_status = voice.status(self.voiceLanguage)
+        self._heard.connect(self._on_heard, Qt.QueuedConnection)
+        self._failed.connect(self._on_voice_failed, Qt.QueuedConnection)
 
     @Property(bool, notify=busyChanged)
     def busy(self):
@@ -532,44 +633,170 @@ class AIBridge(QObject):
     def providerName(self):
         return self._assistant.provider_name()
 
-    @Property(bool, constant=True)
+    # ------------------------------------------------------------ voice state
+    @Property(bool, notify=voiceChanged)
     def ttsAvailable(self):
-        return bool(proc.which("espeak-ng") or proc.which("espeak"))
+        return self._voice_status["tts"]
 
-    @Property(bool, constant=True)
+    @Property(bool, notify=voiceChanged)
     def voiceInputAvailable(self):
-        # Speech recognition needs an offline STT engine (e.g. whisper.cpp) that is
-        # not bundled; documented in KNOWN_LIMITATIONS.md.
-        return False
+        return self._voice_status["stt"]
 
+    @Property(str, notify=voiceChanged)
+    def voiceReason(self):
+        return self._voice_status["reason"]
+
+    @Property(str, notify=voiceChanged)
+    def voiceLanguage(self):
+        lang = self._config.get("ai.voice_language", "en")
+        return lang if lang in voice.LANGS else "en"
+
+    @Property(bool, notify=voiceChanged)
+    def listening(self):
+        return bool(self._listener and self._listener.running)
+
+    @Property(bool, notify=voiceChanged)
+    def speaking(self):
+        return bool(self._tts and self._tts.state() != QProcess.NotRunning)
+
+    @Property(bool, notify=voiceChanged)
+    def conversation(self):
+        return bool(self._config.get("ai.voice_conversation", False))
+
+    @Slot(str)
+    def setVoiceLanguage(self, lang):
+        if lang in voice.LANGS and self._config.set("ai.voice_language", lang):
+            was = self.listening
+            self.stopListening()
+            self._voice_status = voice.status(lang)
+            self.voiceChanged.emit()
+            if was:
+                self.startListening()
+
+    @Slot(bool)
+    def setConversation(self, on):
+        self._config.set("ai.voice_conversation", bool(on))
+        self.voiceChanged.emit()
+
+    @Slot()
+    def refreshVoice(self):
+        self._voice_status = voice.status(self.voiceLanguage)
+        self.voiceChanged.emit()
+
+    @Slot()
+    def startListening(self):
+        if self.listening:
+            return
+        self._voice_status = voice.status(self.voiceLanguage)
+        if not self._voice_status["stt"]:
+            self.voiceError.emit(self._voice_status["reason"])
+            self.voiceChanged.emit()
+            return
+        self.stopSpeaking()
+        self._listener = voice.Listener(self.voiceLanguage, self.partialTranscript.emit,
+                                        self._heard.emit, self._failed.emit)
+        self._listener.start()
+        QTimer.singleShot(50, self.voiceChanged.emit)
+
+    @Slot()
+    def stopListening(self):
+        if self._listener:
+            self._listener.stop()
+            self._listener = None
+        self._resume_after_speech = False
+        self.voiceChanged.emit()
+
+    @Slot()
+    def toggleListening(self):
+        self.stopListening() if self.listening else self.startListening()
+
+    def _on_heard(self, text):
+        text = (text or "").strip()
+        if not text:
+            return
+        self.finalTranscript.emit(text)
+        if self.conversation and self._listener:
+            # pause the microphone while the answer is spoken, to avoid hearing ourselves
+            self._listener.stop()
+            self._listener = None
+            self._resume_after_speech = True
+            self.voiceChanged.emit()
+        self._from_voice = True
+        self.ask(text)
+
+    def _on_voice_failed(self, msg):
+        self._listener = None
+        self.voiceChanged.emit()
+        self.voiceError.emit(msg)
+
+    # ------------------------------------------------------------ chat
     @Slot(str)
     def ask(self, text):
         if self._busy:
             return
         self._busy = True
         self.busyChanged.emit()
+        spoken, self._from_voice = self._from_voice, False
 
         def done(r):
             self._busy = False
             self.busyChanged.emit()
             d = r.to_dict()
             self.reply.emit(jsonable(d))
-            if self._config.get("ai.tts_enabled", False):
-                self.speak(d["text"])
+            if self._config.get("ai.tts_enabled", False) or (spoken and self.conversation):
+                self._speak(d["text"], d.get("language", "en"))
+            elif self._resume_after_speech:
+                self._resume_after_speech = False
+                self.startListening()
 
         def fail(e):
             self._busy = False
             self.busyChanged.emit()
             self.reply.emit({"text": f"Assistant error: {e}", "category": "information", "source": "offline",
-                             "tool": None, "action": None, "suggestions": []})
+                             "tool": None, "action": None, "suggestions": [], "language": "en"})
+            if self._resume_after_speech:
+                self._resume_after_speech = False
+                self.startListening()
 
         run_async(lambda: self._assistant.handle(text), done, fail)
 
     @Slot(str)
     def speak(self, text):
-        exe = proc.which("espeak-ng") or proc.which("espeak")
-        if exe and text:
-            QProcess.startDetached(exe, ["-s", "165", text[:600]])
+        from ..ai.persian import has_persian
+        self._speak(text, "fa" if has_persian(text) else "en")
+
+    def _speak(self, text, lang):
+        argv = voice.tts_argv(text, lang)
+        if not argv:
+            if self._resume_after_speech:
+                self._resume_after_speech = False
+                self.startListening()
+            return
+        self.stopSpeaking()
+        p = QProcess(self)
+        p.finished.connect(lambda *_: self._speech_done(p))
+        p.start(argv[0], argv[1:])
+        self._tts = p
+        self.voiceChanged.emit()
+
+    def _speech_done(self, p):
+        if self._tts is p:
+            self._tts = None
+        p.deleteLater()
+        self.voiceChanged.emit()
+        if self._resume_after_speech:
+            self._resume_after_speech = False
+            self.startListening()
+
+    @Slot()
+    def stopSpeaking(self):
+        if self._tts and self._tts.state() != QProcess.NotRunning:
+            self._resume_after_speech = False
+            self._tts.kill()
+
+    def shutdown(self):
+        self.stopListening()
+        self.stopSpeaking()
 
     @Slot(str, result="QVariant")
     def classifyCommand(self, cmd):

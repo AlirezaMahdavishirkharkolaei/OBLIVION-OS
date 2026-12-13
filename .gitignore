@@ -6,3 +6,4 @@ live-build/build/
 *.iso
 *.tmp
 dist/
+.cache/

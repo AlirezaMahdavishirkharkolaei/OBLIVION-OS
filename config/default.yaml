@@ -43,6 +43,8 @@ ai:
   provider: offline             # offline | openai_compatible | anthropic
   offline_only: true            # hard switch: never contact a network provider
   tts_enabled: false
+  voice_language: en            # en | fa - speech recognition model and voice
+  voice_conversation: false     # after a spoken question, answer aloud and listen again
   openai_compatible:
     base_url: "http://127.0.0.1:11434/v1"   # e.g. local Ollama
     model: "llama3.2"

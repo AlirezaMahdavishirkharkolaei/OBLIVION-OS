@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 – 2026-12-13
+
+### Added
+- Boots straight into the OBLIVION session with no username or password (live-config component
+  `0086-oblivion-autologin`; KDE screen locker disabled in the live session; boot option `noautologin` restores the login screen).
+- Offline voice conversation with the assistant: Vosk speech recognition (English and Persian models
+  in the image), espeak-ng speech output, conversation mode (answer aloud, then listen again).
+- Persian understanding and Persian answers in the offline assistant, with the same safety rules.
+- Blue-team toolkit in the Security Center: Lynis audit, ClamAV and YARA scans (with starter rules),
+  Suricata and TShark capture analysis, and rkhunter / chkrootkit / AIDE / auditd / Fail2ban via the terminal.
+- Red-team tools grouped by category in Penetration Testing, new gated profiles (WhatWeb, sslscan,
+  testssl.sh, Gobuster, DNSRecon) and an authorization confirmation before opening any tool.
+- CI: test workflow with real speech-recognition tests.
+
 ## 0.1.0 – 2026-12-13
 
 First development release. Command center complete and tested; live ISO not yet built.

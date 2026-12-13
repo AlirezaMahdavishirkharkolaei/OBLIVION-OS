@@ -1,0 +1,19 @@
+# Red team: operator-driven assessment tools (use only within written authorization)
+whatweb
+gobuster
+ffuf
+wfuzz
+dirb
+sqlmap
+sslscan
+testssl.sh
+dnsrecon
+arp-scan
+hping3
+ncat
+smbclient
+proxychains4
+hydra
+john
+hashcat
+aircrack-ng

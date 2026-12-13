@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../themes"
 import "../components"
+import "../widgets"
 
 // Security posture, firewall, integrity checks, events, alerts and scan history.
 Item {
@@ -21,7 +22,7 @@ Item {
         spacing: Theme.sp(3)
         ScreenHeader {
             Layout.fillWidth: true
-            icon: "security"; title: "Security Center"; subtitle: "Local posture checks are read-only. Last audit: " + Security.lastRun
+            icon: "security"; title: "Security Center"; subtitle: "Blue team · local posture checks are read-only · last audit: " + Security.lastRun
             NeonButton { text: "Run audit"; icon: "refresh"; busy: Security.busy; onClicked: Security.runChecks() }
         }
         RowLayout {
@@ -84,9 +85,10 @@ Item {
         }
         GlassPanel {
             Layout.fillWidth: true; Layout.fillHeight: true
-            title: ["Security events", "Listening ports", "Authentication log", "Scan history"][root.tab]; icon: "history"
-            headerRight: [ TabBarO { model: ["Events", "Ports", "Auth log", "Scans"]; currentIndex: root.tab; onCurrentIndexChanged: root.tab = currentIndex },
+            title: ["Security events", "Listening ports", "Authentication log", "Scan history", "Blue team toolkit"][root.tab]; icon: root.tab === 4 ? "security" : "history"
+            headerRight: [ TabBarO { model: ["Events", "Ports", "Auth log", "Scans", "Blue team"]; currentIndex: root.tab; onCurrentIndexChanged: root.tab = currentIndex },
                            NeonButton { icon: "refresh"; compact: true; variant: "ghost"; onClicked: root.refresh() } ]
+            BlueTeamPanel { anchors.fill: parent; visible: root.tab === 4 }
             DataTable {
                 anchors.fill: parent; visible: root.tab === 0; rows: root.events
                 columns: [ { title: "Time", role: "time", width: 0.18 }, { title: "Severity", role: "severity", width: 0.1, color: v => Theme.stateColor(v) },

@@ -19,8 +19,12 @@ Item {
         chat.append({ role: "user", text: t, category: "", meta: "" })
         AI.ask(t)
     }
+    property string partial: ""
     Connections {
         target: AI
+        function onFinalTranscript(t) { root.partial = ""; chat.append({ role: "user", text: t, category: "", meta: "voice" }) }
+        function onPartialTranscript(t) { root.partial = t }
+        function onVoiceError(m) { root.partial = ""; App.postNotification("warning", "Voice", m) }
         function onReply(r) {
             chat.append({ role: "assistant", text: r.text, category: r.category, meta: (r.source || "offline") + (r.tool ? " · " + r.tool : "") })
             root.mode = r.text.indexOf("unavailable") >= 0 || r.text.indexOf("error") === 0 ? "error" : "idle"
@@ -95,9 +99,32 @@ Item {
             }
             RowLayout {
                 Layout.fillWidth: true
+                visible: AI.listening || AI.speaking || root.partial !== ""
+                StatusIndicator { level: AI.listening ? "ok" : "info"; dot: 5 }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight
+                       text: AI.speaking ? (AI.voiceLanguage === "fa" ? "در حال صحبت…" : "Speaking…")
+                             : root.partial !== "" ? root.partial
+                             : (AI.voiceLanguage === "fa" ? "در حال گوش دادن… صحبت کنید" : "Listening… speak now")
+                       color: Theme.textSecondary; font { family: Theme.uiFont; pixelSize: Theme.fontMd } }
+                NeonButton { visible: AI.speaking; icon: "stop"; compact: true; variant: "ghost"; text: "Stop speaking"; onClicked: AI.stopSpeaking() }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.sp(2)
+                NeonButton { compact: true; variant: AI.voiceLanguage === "en" ? "primary" : "ghost"; text: "EN"; tooltip: "Speak and listen in English"; onClicked: AI.setVoiceLanguage("en") }
+                NeonButton { compact: true; variant: AI.voiceLanguage === "fa" ? "primary" : "ghost"; text: "FA"; tooltip: "Speak and listen in Persian (فارسی)"; onClicked: AI.setVoiceLanguage("fa") }
+                OSwitch { text: "Voice conversation"; checked: AI.conversation; onToggled: (on) => AI.setConversation(on)
+                          description: "Answer aloud, then listen again" }
+                Item { Layout.fillWidth: true }
+            }
+            RowLayout {
+                Layout.fillWidth: true
                 OTextField { id: input; Layout.fillWidth: true; icon: "ai"; placeholderText: "Type your command or question…"
                              onAccepted: { root.send(text); text = "" } onActiveFocusChanged: root.mode = activeFocus ? "listening" : "idle" }
-                NeonButton { icon: "mic"; enabled: AI.voiceInputAvailable; tooltip: AI.voiceInputAvailable ? "Voice input" : "Voice input not available (no offline speech-to-text engine installed)" }
+                NeonButton { icon: AI.listening ? "stop" : "mic"; variant: AI.listening ? "danger" : "primary"; checked: AI.listening
+                             enabled: AI.voiceInputAvailable || AI.listening
+                             tooltip: AI.listening ? "Stop listening" : AI.voiceInputAvailable ? "Talk to the assistant (offline speech recognition)" : "Voice input not available: " + AI.voiceReason
+                             onClicked: AI.toggleListening() }
                 NeonButton { icon: "send"; text: "Send"; busy: AI.busy; enabled: input.text.trim().length > 0; onClicked: { root.send(input.text); input.text = "" } }
             }
         }
@@ -107,7 +134,7 @@ Item {
             title: "Assistant core"; icon: "ai"
             ColumnLayout {
                 anchors.fill: parent; spacing: Theme.sp(3)
-                AICore { Layout.fillWidth: true; Layout.preferredHeight: width; mode: AI.busy ? "processing" : root.mode; activity: (Monitor.snapshot.cpu_percent || 0) / 100 }
+                AICore { Layout.fillWidth: true; Layout.preferredHeight: width; mode: AI.busy ? "processing" : AI.listening ? "listening" : root.mode; activity: (Monitor.snapshot.cpu_percent || 0) / 100 }
                 SectionLabel { text: "Permission model" }
                 Repeater {
                     model: [ ["information", "ok", "Answered directly"], ["read only", "ok", "Reads local state automatically"],

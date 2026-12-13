@@ -35,6 +35,36 @@ rsync -a --delete \
 install -Dm644 "$ROOT/branding/wallpapers/earth-horizon-1920x1080.jpg" \
   "$WORK/config/includes.chroot/usr/share/wallpapers/OBLIVION/contents/images/1920x1080.jpg"
 
+# Offline voice: Vosk speech recognition (wheel) + small English and Persian models.
+# Downloaded once into .cache/ and copied into the image; nothing is fetched at runtime.
+CACHE="$ROOT/.cache/voice"
+mkdir -p "$CACHE"
+fetch() {  # fetch URL NAME: download into the cache unless already there
+  [ -s "$CACHE/$2" ] && return 0
+  curl -fL --retry 3 -o "$CACHE/$2.tmp" "$1" || return 1
+  mv -f "$CACHE/$2.tmp" "$CACHE/$2"
+}
+VOSK_WHEEL="vosk-${VOSK_VERSION:-0.3.45}-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl"
+fetch "https://files.pythonhosted.org/packages/py3/v/vosk/$VOSK_WHEEL" "$VOSK_WHEEL" \
+  || python3 -m pip download "vosk==${VOSK_VERSION:-0.3.45}" --no-deps --only-binary=:all: -d "$CACHE"
+fetch "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip" en.zip
+fetch "https://alphacephei.com/vosk/models/vosk-model-small-fa-0.5.zip" fa.zip
+VOICE="$WORK/config/includes.chroot/usr/share/oblivion-os/voice"
+rm -rf "$VOICE"; mkdir -p "$VOICE"
+for lang in en fa; do
+  python3 - "$CACHE/$lang.zip" "$VOICE/$lang" <<'PY'
+import sys, zipfile, os, shutil
+src, dst = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(src) as z:
+    top = z.namelist()[0].split("/")[0]
+    z.extractall(dst + ".tmp")
+shutil.move(os.path.join(dst + ".tmp", top), dst)
+os.rmdir(dst + ".tmp")
+PY
+done
+mkdir -p "$APP/vendor" && cp "$CACHE"/vosk-*.whl "$APP/vendor/"
+du -sh "$VOICE"/*
+
 cd "$WORK"
 $SUDO env MIRROR="$MIRROR" ./auto/config \
   --mirror-bootstrap "$MIRROR" --mirror-chroot "$MIRROR" --mirror-binary "$MIRROR"

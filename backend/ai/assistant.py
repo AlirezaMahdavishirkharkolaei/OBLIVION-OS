@@ -14,7 +14,7 @@ import logging
 import re
 from dataclasses import dataclass, field, asdict
 
-from . import tools, docs_search, providers
+from . import tools, docs_search, providers, persian
 from .safety import Category, classify, command_risk, is_destructive
 
 log = logging.getLogger("oblivion.ai")
@@ -28,6 +28,7 @@ class Reply:
     tool: str | None = None
     action: dict | None = None           # proposed action needing confirmation
     suggestions: list[str] = field(default_factory=list)
+    language: str = "en"                 # en | fa - also picks the speech voice
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -78,17 +79,27 @@ class Assistant:
         if not text:
             return Reply("Type a question or pick a suggestion.", Category.INFO.value, suggestions=_SUGGESTIONS)
         self._remember("user", text)
+        fa = persian.has_persian(text)
+        original, text = text, persian.expand(text)
+        reply = self._handle(text, original, fa)
+        reply.language = "fa" if fa else "en"
+        self._remember("assistant", reply.text)
+        return reply
+
+    def _handle(self, text: str, original: str, fa: bool) -> Reply:
         cls = classify(text)
         if cls.disallowed:
+            if fa:
+                return Reply(persian.REFUSE, cls.category.value)
             reply = Reply("I can't help with that. OBLIVION OS supports defensive work and *authorized* testing "
                           "only - no malware, credential theft, persistence, evasion or denial-of-service.",
                           cls.category.value)
-            self._remember("assistant", reply.text)
             return reply
 
         if cls.category == Category.SECURITY_TESTING:
-            target = _extract_target(text)
+            target = _extract_target(original)
             reply = Reply(
+                persian.route_to_pentest(target) if fa else
                 "Active testing must be started from the Penetration Testing workspace, where you confirm the "
                 "target and your written authorization. I've prepared it for you"
                 + (f" with target {target}." if target else "."),
@@ -96,7 +107,6 @@ class Assistant:
                 action={"type": "navigate", "screen": "pentest", "target": target or "",
                         "requires_confirmation": True},
             )
-            self._remember("assistant", reply.text)
             return reply
 
         if cls.category in (Category.SYSTEM_CHANGE, Category.PRIVILEGED):
@@ -104,6 +114,7 @@ class Assistant:
             if cmd:
                 risk = command_risk(cmd)
                 reply = Reply(
+                    persian.propose(cmd, risk == Category.PRIVILEGED) if fa else
                     f"This would {'require administrator privileges' if risk == Category.PRIVILEGED else 'change your system'}. "
                     f"Proposed command:\n\n    {cmd}\n\nNothing runs until you confirm; it will be inserted into the "
                     "terminal for you to review and run yourself.",
@@ -111,10 +122,11 @@ class Assistant:
                     action={"type": "confirm_command", "command": cmd, "risk": risk.value,
                             "destructive": is_destructive(cmd), "requires_confirmation": True},
                 )
-                self._remember("assistant", reply.text)
                 return reply
 
-        reply = self._offline(text, cls.category)
+        reply = self._offline_fa(text, cls.category) if fa else None
+        if reply is None:
+            reply = self._offline(text, cls.category)
         provider = self.provider_name()
         if provider != "offline" and reply.tool in (None, "docs", "fallback"):
             try:
@@ -126,8 +138,39 @@ class Assistant:
             except Exception as exc:  # never let provider bugs break the UI
                 log.exception("provider failure")
                 reply.text += f"\n\n(AI provider error: {exc}. Answered offline.)"
-        self._remember("assistant", reply.text)
         return reply
+
+    def _offline_fa(self, text: str, category: Category) -> Reply | None:
+        """Persian replies for the built-in intents; None falls back to the English engine."""
+        intent = next((name for name, rx in _INTENTS if rx.search(text)), None)
+        cat = category.value
+        from ..monitoring import system_monitor as sm
+        from ..networking import network_info as ni
+        from ..security import security_status as ss, pentest
+        if intent == "greeting":
+            return Reply(persian.GREETING, cat, tool="greeting")
+        if intent == "help":
+            return Reply(persian.HELP, cat, tool="help")
+        if intent == "system":
+            snap = self.snapshot_getter() or sm.LiveSampler().sample().to_dict()
+            return Reply(persian.system_summary(snap, sm.hardware_info()), cat, tool="system_summary")
+        if intent == "network":
+            return Reply(persian.network_summary(ni.connection_status(), ni.dns_servers(), ni.interfaces()),
+                         cat, tool="network_summary")
+        if intent == "process":
+            return Reply(persian.process_summary(sm.top_processes(8)), cat, tool="process_summary")
+        if intent == "security":
+            if re.search(r"recommend", text):
+                return Reply(tools.recommend_defense(), cat, tool="recommend_defense")
+            checks = ss.run_all_checks()
+            return Reply(persian.security_summary(checks, ss.overall_state(checks)), cat, tool="security_summary")
+        if intent == "tools":
+            return Reply(persian.tools_inventory(pentest.detect_tools()), cat, tool="tools_inventory")
+        if intent == "time":
+            return Reply(persian.now_text(), cat, tool="time")
+        if intent is None:
+            return Reply(persian.FALLBACK, cat, tool="fallback", suggestions=_SUGGESTIONS)
+        return None
 
     def _offline(self, text: str, category: Category) -> Reply:
         intent = next((name for name, rx in _INTENTS if rx.search(text)), None)

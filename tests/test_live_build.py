@@ -13,6 +13,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = [*ROOT.glob("scripts/*.sh"), *ROOT.glob("packaging/bin/*"),
+           *ROOT.glob("live-build/config/includes.chroot/usr/lib/live/config/*"),
            *ROOT.glob("live-build/auto/*"), *ROOT.glob("live-build/config/hooks/normal/*")]
 
 
@@ -46,7 +47,9 @@ def _make_iso(tmp: Path, drop=None) -> Path:
              "usr/bin/oblivion-session", "usr/share/xsessions/oblivion.desktop",
              "usr/share/sddm/themes/oblivion/Main.qml", "usr/share/plymouth/themes/oblivion/oblivion.script",
              "etc/sddm.conf.d/oblivion.conf", "usr/bin/sddm", "usr/bin/startplasma-x11", "usr/bin/nmap",
-             "usr/lib/python3/dist-packages/PySide6/__init__.py"]
+             "usr/lib/python3/dist-packages/PySide6/__init__.py", "usr/lib/live/config/0086-oblivion-autologin",
+             "usr/lib/python3/dist-packages/vosk/libvosk.so", "usr/share/oblivion-os/voice/en/conf/mfcc.conf",
+             "usr/share/oblivion-os/voice/fa/conf/mfcc.conf", "usr/bin/espeak-ng", "usr/bin/arecord"]
     for f in files:
         if f != drop:
             (fs / f).parent.mkdir(parents=True, exist_ok=True)

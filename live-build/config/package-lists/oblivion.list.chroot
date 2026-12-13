@@ -23,3 +23,10 @@ qml6-module-qt5compat-graphicaleffects
 libpam0g
 espeak-ng
 iproute2
+# offline voice: Vosk runtime deps, microphone capture, Persian font
+python3-cffi
+python3-requests
+python3-tqdm
+python3-srt
+alsa-utils
+fonts-vazirmatn

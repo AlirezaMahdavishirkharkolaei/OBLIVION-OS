@@ -1,0 +1,4 @@
+# Live session: never ask for a password because of idle or resume.
+[Daemon]
+Autolock=false
+LockOnResume=false

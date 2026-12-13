@@ -1,0 +1,10 @@
+# Blue team: defensive auditing, malware/rootkit detection, integrity, IDS, logs
+suricata
+clamav
+clamav-freshclam
+rkhunter
+chkrootkit
+aide
+auditd
+fail2ban
+apparmor-utils
