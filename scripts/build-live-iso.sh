@@ -22,7 +22,7 @@ fi
 
 mkdir -p "$WORK" "$DIST"
 # Fresh copy of the live-build config
-rsync -a --delete --exclude build "$ROOT/live-build/auto" "$ROOT/live-build/config" "$WORK/"
+rsync -a --delete "$ROOT/live-build/auto" "$ROOT/live-build/config" "$WORK/"
 
 # Ship the application into the image at /opt/oblivion-os
 APP="$WORK/config/includes.chroot/opt/oblivion-os"
