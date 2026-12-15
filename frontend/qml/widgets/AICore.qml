@@ -10,8 +10,10 @@ Item {
     property real activity: 0.2
     property bool running: true
     property real size: Math.min(width, height)
-    readonly property color tone: mode === "error" ? Theme.red : mode === "processing" ? Theme.iceBlue : Theme.cyan
-    readonly property real speed: mode === "processing" ? 0.35 : mode === "listening" ? 0.6 : 1.0
+    readonly property color tone: mode === "error" ? Theme.red : mode === "processing" ? Theme.iceBlue
+                                  : mode === "speaking" ? Theme.green : Theme.cyan
+    readonly property real speed: mode === "processing" ? 0.35 : mode === "speaking" ? 0.3
+                                  : mode === "listening" ? 0.6 : 1.0
 
     Accessible.role: Accessible.Animation
     Accessible.name: "AI core, state " + mode

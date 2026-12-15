@@ -20,10 +20,12 @@ Item {
         AI.ask(t)
     }
     property string partial: ""
+    property real micLevel: 0
     Connections {
         target: AI
         function onFinalTranscript(t) { root.partial = ""; chat.append({ role: "user", text: t, category: "", meta: "voice" }) }
         function onPartialTranscript(t) { root.partial = t }
+        function onVoiceLevel(l) { root.micLevel = l }
         function onVoiceError(m) { root.partial = ""; App.postNotification("warning", "Voice", m) }
         function onReply(r) {
             chat.append({ role: "assistant", text: r.text, category: r.category, meta: (r.source || "offline") + (r.tool ? " · " + r.tool : "") })
@@ -100,7 +102,10 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 visible: AI.listening || AI.speaking || root.partial !== ""
-                StatusIndicator { level: AI.listening ? "ok" : "info"; dot: 5 }
+                spacing: Theme.sp(2)
+                StatusIndicator { level: AI.speaking ? "ok" : AI.listening ? "ok" : "info"; dot: 5 }
+                VoiceVisualizer { Layout.preferredWidth: Theme.sp(34); Layout.preferredHeight: Theme.sp(7)
+                                  active: AI.listening; speaking: AI.speaking; level: root.micLevel }
                 Text { Layout.fillWidth: true; elide: Text.ElideRight
                        text: AI.speaking ? (AI.voiceLanguage === "fa" ? "در حال صحبت…" : "Speaking…")
                              : root.partial !== "" ? root.partial
@@ -134,7 +139,9 @@ Item {
             title: "Assistant core"; icon: "ai"
             ColumnLayout {
                 anchors.fill: parent; spacing: Theme.sp(3)
-                AICore { Layout.fillWidth: true; Layout.preferredHeight: width; mode: AI.busy ? "processing" : AI.listening ? "listening" : root.mode; activity: (Monitor.snapshot.cpu_percent || 0) / 100 }
+                AICore { Layout.fillWidth: true; Layout.preferredHeight: width
+                         mode: AI.speaking ? "speaking" : AI.busy ? "processing" : AI.listening ? "listening" : root.mode
+                         activity: AI.listening ? (0.3 + root.micLevel) : (Monitor.snapshot.cpu_percent || 0) / 100 }
                 SectionLabel { text: "Permission model" }
                 Repeater {
                     model: [ ["information", "ok", "Answered directly"], ["read only", "ok", "Reads local state automatically"],

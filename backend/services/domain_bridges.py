@@ -826,8 +826,10 @@ class AIBridge(QObject):
     partialTranscript = Signal(str)
     finalTranscript = Signal(str)
     voiceError = Signal(str)
+    voiceLevel = Signal(float)    # 0..1 microphone loudness, for the visualiser
     _heard = Signal(str)          # listener thread -> UI thread
     _failed = Signal(str)
+    _lvl = Signal(float)          # listener thread -> UI thread
 
     def __init__(self, config, db, monitor):
         super().__init__()
@@ -835,12 +837,14 @@ class AIBridge(QObject):
         self._assistant = Assistant(config, db, snapshot_getter=monitor.snapshot_dict)
         self._busy = False
         self._listener: voice.Listener | None = None
-        self._tts: QProcess | None = None
+        self._tts: QProcess | None = None      # the audible process (player or espeak)
+        self._tts_src: QProcess | None = None  # piper synthesiser feeding the player
         self._from_voice = False
         self._resume_after_speech = False
         self._voice_status = voice.status(self.voiceLanguage)
         self._heard.connect(self._on_heard, Qt.QueuedConnection)
         self._failed.connect(self._on_voice_failed, Qt.QueuedConnection)
+        self._lvl.connect(self.voiceLevel, Qt.QueuedConnection)
 
     @Property(bool, notify=busyChanged)
     def busy(self):
@@ -862,6 +866,10 @@ class AIBridge(QObject):
     @Property(str, notify=voiceChanged)
     def voiceReason(self):
         return self._voice_status["reason"]
+
+    @Property(str, notify=voiceChanged)
+    def ttsEngine(self):
+        return self._voice_status.get("tts_engine", "")
 
     @Property(str, notify=voiceChanged)
     def voiceLanguage(self):
@@ -911,7 +919,7 @@ class AIBridge(QObject):
             return
         self.stopSpeaking()
         self._listener = voice.Listener(self.voiceLanguage, self.partialTranscript.emit,
-                                        self._heard.emit, self._failed.emit)
+                                        self._heard.emit, self._failed.emit, on_level=self._lvl.emit)
         self._listener.start()
         QTimer.singleShot(50, self.voiceChanged.emit)
 
@@ -983,33 +991,60 @@ class AIBridge(QObject):
         self._speak(text, "fa" if has_persian(text) else "en")
 
     def _speak(self, text, lang):
-        argv = voice.tts_argv(text, lang)
-        if not argv:
-            if self._resume_after_speech:
-                self._resume_after_speech = False
-                self.startListening()
+        plan = voice.tts_plan(text, lang)
+        if not plan:
+            self._after_speech()
             return
         self.stopSpeaking()
-        p = QProcess(self)
-        p.finished.connect(lambda *_: self._speech_done(p))
-        p.start(argv[0], argv[1:])
-        self._tts = p
+        if plan["engine"] == "piper":
+            player = voice.audio_player_argv(plan["rate"])
+            if not player:
+                # synthesised audio but nothing to play it with: fall back to espeak
+                plan = {"engine": "espeak", "bin": voice.proc.which("espeak-ng") or voice.proc.which("espeak"),
+                        "args": voice.tts_argv(text, lang)[1:] if voice.tts_argv(text, lang) else None}
+                if not plan["bin"] or not plan["args"]:
+                    self._after_speech()
+                    return
+        if plan["engine"] == "piper":
+            synth = QProcess(self)
+            play = QProcess(self)
+            synth.setStandardOutputProcess(play)         # piper raw audio -> player stdin
+            play.finished.connect(lambda *_: self._speech_done(play))
+            play.start(player[0], player[1:])
+            synth.start(plan["bin"], plan["args"])
+            synth.write(plan["stdin"].encode("utf-8"))
+            synth.closeWriteChannel()
+            self._tts_src, self._tts = synth, play
+        else:   # espeak-ng plays by itself
+            p = QProcess(self)
+            p.finished.connect(lambda *_: self._speech_done(p))
+            p.start(plan["bin"], plan["args"])
+            self._tts = p
         self.voiceChanged.emit()
 
     def _speech_done(self, p):
         if self._tts is p:
             self._tts = None
+            src, self._tts_src = self._tts_src, None
+            if src and src.state() != QProcess.NotRunning:
+                src.kill()
+            if src:
+                src.deleteLater()
         p.deleteLater()
         self.voiceChanged.emit()
+        self._after_speech()
+
+    def _after_speech(self):
         if self._resume_after_speech:
             self._resume_after_speech = False
             self.startListening()
 
     @Slot()
     def stopSpeaking(self):
-        if self._tts and self._tts.state() != QProcess.NotRunning:
-            self._resume_after_speech = False
-            self._tts.kill()
+        self._resume_after_speech = False
+        for p in (self._tts_src, self._tts):
+            if p and p.state() != QProcess.NotRunning:
+                p.kill()
 
     def shutdown(self):
         self.stopListening()

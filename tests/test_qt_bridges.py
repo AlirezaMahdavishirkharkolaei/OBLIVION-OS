@@ -70,8 +70,9 @@ def test_voice_question_is_answered_through_the_assistant(env, monkeypatch):
     from backend.services.domain_bridges import AIBridge
 
     class FakeListener:
-        def __init__(self, lang, on_partial, on_final, on_error, argv=None):
+        def __init__(self, lang, on_partial, on_final, on_error, argv=None, on_level=None):
             self.lang, self._final, self._partial = lang, on_final, on_partial
+            self._level = on_level
             self.running = False
         def start(self):
             self.running = True

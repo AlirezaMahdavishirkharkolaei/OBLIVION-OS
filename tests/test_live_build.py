@@ -50,7 +50,11 @@ def _make_iso(tmp: Path, drop=None) -> Path:
              "usr/lib/python3/dist-packages/PySide6/__init__.py", "usr/lib/live/config/0086-nyxor-autologin",
              "usr/lib/python3/dist-packages/vosk/libvosk.so", "usr/share/nyxor/voice/en/conf/mfcc.conf",
              "usr/share/nyxor/voice/fa/conf/mfcc.conf", "usr/bin/espeak-ng", "usr/bin/arecord", "usr/lib/live/config/0030-user-setup",
-             "opt/nyxor/llama/bin/llama-server", "usr/share/nyxor/cve/nvd.sqlite"]
+             "opt/nyxor/llama/bin/llama-server", "usr/share/nyxor/cve/nvd.sqlite",
+             "opt/nyxor/piper/piper", "opt/nyxor/piper/voices/en/en_US-lessac-medium.onnx",
+             "opt/nyxor/piper/voices/fa/fa_IR-amir-medium.onnx", "usr/sbin/NetworkManager",
+             "usr/bin/bluetoothctl", "usr/bin/pavucontrol", "usr/bin/pw-cli", "usr/local/bin/sherlock",
+             "usr/bin/masscan", "usr/bin/hydra"]
     for f in files:
         if f != drop:
             (fs / f).parent.mkdir(parents=True, exist_ok=True)

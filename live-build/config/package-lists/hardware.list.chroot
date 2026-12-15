@@ -1,0 +1,47 @@
+# Real hardware support for the live session (recommends are disabled in auto/config,
+# so everything a normal desktop pulls in via Recommends must be listed explicitly).
+
+# Audio: full PipeWire stack + control, so the microphone and speakers work
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+libspa-0.2-bluetooth
+pavucontrol
+rtkit
+
+# Networking: Wi-Fi and wired, managed by NetworkManager
+network-manager
+wpasupplicant
+modemmanager
+rfkill
+
+# Device firmware (Wi-Fi, audio DSP, etc.) from non-free-firmware
+firmware-linux-free
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-sof-signed
+
+# Bluetooth
+bluez
+blueman
+
+# Camera / webcam
+v4l-utils
+kamoso
+
+# Removable storage: automount and common filesystems
+udisks2
+usbutils
+pciutils
+gvfs
+gvfs-backends
+ntfs-3g
+exfatprogs
+dosfstools
+
+# Input devices
+xserver-xorg-input-libinput

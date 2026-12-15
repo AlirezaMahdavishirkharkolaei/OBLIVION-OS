@@ -66,3 +66,12 @@
   confirmation applies to them as to every other red-team tool. NYXOR ships them but never runs them for you.
 - Router CVE checks reuse the Nmap + offline-CVE path against the gateway address; accuracy depends on
   how much the router exposes to a network scan.
+
+## Voice and devices (0.3.1)
+- In a virtual machine you must enable audio **input** and allow the VM to use the host
+  microphone (VirtualBox: Settings → Audio → Enable Audio Input; also grant the host app mic
+  permission). Wi-Fi adapters are usually not passed to a VM, so test Wi-Fi tools on real hardware.
+- Piper voices are neural and sound natural but still synthetic; the Persian voice is a community
+  voice. If a Piper voice is unavailable at build time, espeak-ng is used for that language.
+- Active Wi-Fi attack tools (Reaver/Bully/Wifite/Aircrack) and the webcam need real hardware
+  passed through; they do not work against a VM's emulated devices.

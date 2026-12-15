@@ -65,6 +65,37 @@ done
 mkdir -p "$APP/vendor" && cp "$CACHE"/vosk-*.whl "$APP/vendor/"
 du -sh "$VOICE"/*
 
+# Natural, offline text-to-speech: Piper (neural) binary + one English and one Persian
+# voice. espeak-ng stays in the image as a fallback. Nothing is fetched at runtime.
+if [ "${SKIP_PIPER:-0}" != 1 ]; then
+  PCACHE="$ROOT/.cache/piper"; mkdir -p "$PCACHE"
+  PIPER_TGZ="piper_linux_x86_64.tar.gz"
+  [ -s "$PCACHE/$PIPER_TGZ" ] || curl -fL --retry 5 -o "$PCACHE/$PIPER_TGZ.tmp" \
+    "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/$PIPER_TGZ" && mv -f "$PCACHE/$PIPER_TGZ.tmp" "$PCACHE/$PIPER_TGZ" 2>/dev/null || true
+  rm -rf "$APP/piper"; mkdir -p "$APP/piper"
+  tar -xzf "$PCACHE/$PIPER_TGZ" -C "$APP/piper" --strip-components=1
+  VOICES_BASE="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0"
+  # Best-effort per voice: a missing/renamed voice must not fail the whole ISO build
+  # (espeak-ng remains the fallback for any language without a Piper voice).
+  pv() {  # pv LANG RELPATH FILE -> 0 if the voice is in place, 1 otherwise
+    local d="$APP/piper/voices/$1"
+    for ext in onnx onnx.json; do
+      local f="$PCACHE/$3.$ext"
+      if [ ! -s "$f" ]; then
+        if ! { curl -fL --retry 5 -o "$f.tmp" "$VOICES_BASE/$2/$3.$ext" && mv -f "$f.tmp" "$f"; }; then
+          echo "WARN: piper voice $3.$ext unavailable"; rm -f "$f.tmp"; return 1
+        fi
+      fi
+    done
+    mkdir -p "$d" && cp "$PCACHE/$3.onnx" "$PCACHE/$3.onnx.json" "$d/" && echo "piper voice $1: $3"
+  }
+  pv en "en/en_US/lessac/medium" "en_US-lessac-medium" || echo "WARN: no English Piper voice"
+  pv fa "fa/fa_IR/amir/medium" "fa_IR-amir-medium" || pv fa "fa/fa_IR/gyro/medium" "fa_IR-gyro-medium" \
+    || echo "WARN: no Persian Piper voice (espeak-ng will be used for Persian)"
+  "$APP/piper/piper" --version 2>/dev/null || ls -la "$APP/piper" || true
+  du -sh "$APP/piper" || true
+fi
+
 # Local language model: llama.cpp's llama-server (built from source, CPU, all x86-64
 # variants so it uses AVX2/AVX-512 where present and still runs on older CPUs) and a
 # GGUF model stored on the ISO itself (outside the squashfs, read at /run/live/medium).

@@ -1,0 +1,29 @@
+#!/bin/sh
+# Extra tooling and device services that are not plain Debian packages.
+set -e
+
+# Sherlock (username OSINT across social networks) is not in Debian; install from PyPI.
+python3 -m pip install --break-system-packages --root-user-action=ignore --no-input sherlock-project \
+  || echo "WARNING: sherlock install failed (continuing without it)"
+
+# Make sure the devices normal distros expose are actually managed at boot.
+for svc in NetworkManager bluetooth; do
+  if [ -e "/lib/systemd/system/$svc.service" ] || [ -e "/usr/lib/systemd/system/$svc.service" ]; then
+    systemctl enable "$svc.service" >/dev/null 2>&1 || true
+  fi
+done
+
+# Let NetworkManager manage every interface in the live session (no /e/n/interfaces).
+mkdir -p /etc/NetworkManager/conf.d
+cat > /etc/NetworkManager/conf.d/10-nyxor-manage-all.conf <<'NM'
+[main]
+# Manage all devices so Wi-Fi and wired both work out of the box on the live USB.
+no-auto-default=*
+[keyfile]
+unmanaged-devices=none
+NM
+
+# PipeWire is a user service; make sure it is enabled for the login session.
+if command -v systemctl >/dev/null; then
+  systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service >/dev/null 2>&1 || true
+fi

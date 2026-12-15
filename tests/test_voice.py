@@ -81,3 +81,51 @@ def test_listener_streams_recorder_output(tmp_path):
     assert done.wait(30), errors
     lst.stop()
     assert "time" in " ".join(finals), finals
+
+
+def test_tts_plan_prefers_piper(monkeypatch, tmp_path):
+    vdir = tmp_path / "piper"
+    (vdir / "voices" / "en").mkdir(parents=True)
+    (vdir / "piper").write_text("#!/bin/sh\n")
+    (vdir / "piper").chmod(0o755)
+    onnx = vdir / "voices" / "en" / "en_US-lessac-medium.onnx"
+    onnx.write_bytes(b"onnx")
+    (onnx.with_suffix(".onnx.json")).write_text("{}")
+    monkeypatch.setenv("NYXOR_PIPER", str(vdir))
+    plan = voice.tts_plan("hello there", "en")
+    assert plan["engine"] == "piper" and plan["stdin"] == "hello there"
+    assert plan["bin"].endswith("/piper") and "--output-raw" in plan["args"]
+    assert "--model" in plan["args"]
+
+
+def test_tts_plan_falls_back_to_espeak(monkeypatch):
+    monkeypatch.delenv("NYXOR_PIPER", raising=False)
+    monkeypatch.setattr(voice, "PIPER_DIRS", [])
+    monkeypatch.setattr(voice.proc, "which", lambda n: "/usr/bin/espeak-ng" if "espeak" in n else None)
+    plan = voice.tts_plan("hi", "fa")
+    assert plan["engine"] == "espeak" and plan["args"][:3] == ["-v", "fa", "-s"]
+    monkeypatch.setattr(voice.proc, "which", lambda n: None)
+    assert voice.tts_plan("hi", "fa") is None
+
+
+def test_status_reports_tts_engine(monkeypatch):
+    monkeypatch.delenv("NYXOR_PIPER", raising=False)
+    monkeypatch.setattr(voice, "PIPER_DIRS", [])
+    monkeypatch.setattr(voice.proc, "which", lambda n: "/usr/bin/espeak-ng" if "espeak" in n else None)
+    assert voice.status("en")["tts_engine"] == "espeak-ng"
+
+
+def test_rms_level_range():
+    import numpy as np
+    assert voice._rms_level(b"") == 0.0
+    quiet = (np.zeros(2000, dtype=np.int16)).tobytes()
+    loud = (np.full(2000, 20000, dtype=np.int16)).tobytes()
+    assert voice._rms_level(quiet) == 0.0
+    lv = voice._rms_level(loud)
+    assert 0.0 < lv <= 1.0
+
+
+def test_audio_player_argv_prefers_aplay(monkeypatch):
+    monkeypatch.setattr(voice.proc, "which", lambda n: "/usr/bin/aplay" if n == "aplay" else None)
+    argv = voice.audio_player_argv(22050)
+    assert argv[0] == "aplay" and "22050" in argv

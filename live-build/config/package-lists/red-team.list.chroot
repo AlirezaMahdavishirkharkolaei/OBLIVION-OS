@@ -24,3 +24,18 @@ wifite
 reaver
 bully
 pixiewps
+# More common Kali-style tools (standard Debian packages)
+masscan
+dmitry
+dnsenum
+enum4linux
+onesixtyone
+theharvester
+medusa
+ncrack
+crunch
+cewl
+hashid
+wordlists
+netdiscover
+nbtscan

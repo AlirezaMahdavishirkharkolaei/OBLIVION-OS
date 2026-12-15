@@ -35,7 +35,10 @@ if command -v unsquashfs >/dev/null && [ -f "$TMP/fs.squashfs" ]; then
            /usr/lib/live/config/0086-nyxor-autologin /usr/lib/python3/dist-packages/vosk/libvosk.so \
            /usr/share/nyxor/voice/en/conf/mfcc.conf /usr/share/nyxor/voice/fa/conf/mfcc.conf \
            /usr/bin/espeak-ng /usr/bin/arecord /usr/lib/live/config/0030-user-setup /opt/nyxor/llama/bin/llama-server \
-           /usr/share/nyxor/cve/nvd.sqlite; do
+           /usr/share/nyxor/cve/nvd.sqlite /opt/nyxor/piper/piper \
+           /opt/nyxor/piper/voices/en/en_US-lessac-medium.onnx \
+           /usr/sbin/NetworkManager /usr/bin/bluetoothctl /usr/bin/pavucontrol /usr/bin/pw-cli \
+           /usr/local/bin/sherlock /usr/bin/masscan /usr/bin/hydra; do
     grep -q "squashfs-root$p\$" "$TMP/fs.txt" && ok "$p" || bad "$p missing from root filesystem"
   done
   # Run the bundled llama-server against the bundled model and ask one question.
@@ -53,7 +56,16 @@ if command -v unsquashfs >/dev/null && [ -f "$TMP/fs.squashfs" ]; then
     if [ -n "$ans" ]; then ok "local AI model answered: $ans"; else bad "local AI model did not answer"; tail -20 "$TMP/llama.log"; fi
     rm -f "$TMP/model.gguf"
   fi
+  # Piper: synthesise a short wav (needs no audio device) to prove the binary + voice work.
+  unsquashfs -q -d "$TMP/piper" "$TMP/fs.squashfs" /opt/nyxor/piper >/dev/null 2>&1 || true
+  if [ -x "$TMP/piper/opt/nyxor/piper/piper" ]; then
+    echo "security testing" | "$TMP/piper/opt/nyxor/piper/piper" \
+      --model "$TMP/piper/opt/nyxor/piper/voices/en/en_US-lessac-medium.onnx" \
+      --output_file "$TMP/say.wav" >/dev/null 2>&1 || true
+    if [ -s "$TMP/say.wav" ]; then ok "Piper voice synthesised speech ($(stat -c %s "$TMP/say.wav") bytes)"; else bad "Piper did not synthesise audio"; fi
+  fi
   grep -q 'squashfs-root/usr/lib/python3/dist-packages/PySide6' "$TMP/fs.txt" && ok "PySide6 installed" || bad "PySide6 missing"
+  grep -qE 'squashfs-root/opt/nyxor/piper/voices/fa/.*\.onnx$' "$TMP/fs.txt" && ok "Persian Piper voice present" || echo "  [ -- ] no Persian Piper voice (espeak-ng used for Persian)"
 else
   bad "unsquashfs missing or squashfs not extracted"
 fi

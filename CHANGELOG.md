@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.1 – 2026-12-15
+
+### Fixed
+- Microphone and audio now work in the live session: the full PipeWire stack
+  (pipewire, pipewire-pulse, pipewire-alsa, wireplumber, pavucontrol) is installed and
+  enabled, and the live user is in the `audio` group. (Recommends are disabled in the
+  build, so these were previously missing.)
+- Wi-Fi, wired networking, Bluetooth, webcam and removable storage work out of the box:
+  NetworkManager + wpasupplicant + modemmanager, device firmware (iwlwifi, realtek, atheros,
+  brcm80211, SOF audio), BlueZ + Blueman, v4l-utils + Kamoso, udisks2/gvfs + NTFS/exFAT/FAT.
+  The live user is added to the audio, video, netdev, bluetooth, input, render, scanner and lp groups.
+
+### Added
+- Natural, offline text-to-speech with **Piper** (neural): a US English voice and a Persian
+  voice ship on the ISO; espeak-ng stays as the fallback. Much more fluent than before.
+- Voice visual feedback: a live microphone-level equaliser while listening, an animated
+  "speaking" state, and the AI core reacts to both.
+- More Kali-style tools: **Sherlock** (username OSINT), masscan, theHarvester, enum4linux,
+  medusa, ncrack, crunch, cewl, hashid, wordlists, netdiscover, dnsenum, dmitry, onesixtyone,
+  nbtscan — alongside the existing Hydra, John and Hashcat.
+
+
 ## 0.3.0 – 2026-12-13
 
 ### Changed
