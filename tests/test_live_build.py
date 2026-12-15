@@ -53,7 +53,7 @@ def _make_iso(tmp: Path, drop=None) -> Path:
              "opt/nyxor/llama/bin/llama-server", "usr/share/nyxor/cve/nvd.sqlite",
              "opt/nyxor/piper/piper", "opt/nyxor/piper/voices/en/en_US-lessac-medium.onnx",
              "opt/nyxor/piper/voices/fa/fa_IR-amir-medium.onnx", "usr/sbin/NetworkManager",
-             "usr/bin/bluetoothctl", "usr/bin/pavucontrol", "usr/bin/pw-cli", "usr/local/bin/sherlock",
+             "usr/bin/bluetoothctl", "usr/bin/pavucontrol", "usr/bin/pw-cli",
              "usr/bin/masscan", "usr/bin/hydra"]
     for f in files:
         if f != drop:

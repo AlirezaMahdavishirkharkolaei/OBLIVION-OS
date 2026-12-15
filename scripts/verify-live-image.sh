@@ -38,7 +38,7 @@ if command -v unsquashfs >/dev/null && [ -f "$TMP/fs.squashfs" ]; then
            /usr/share/nyxor/cve/nvd.sqlite /opt/nyxor/piper/piper \
            /opt/nyxor/piper/voices/en/en_US-lessac-medium.onnx \
            /usr/sbin/NetworkManager /usr/bin/bluetoothctl /usr/bin/pavucontrol /usr/bin/pw-cli \
-           /usr/local/bin/sherlock /usr/bin/masscan /usr/bin/hydra; do
+           /usr/bin/masscan /usr/bin/hydra; do
     grep -q "squashfs-root$p\$" "$TMP/fs.txt" && ok "$p" || bad "$p missing from root filesystem"
   done
   # Run the bundled llama-server against the bundled model and ask one question.
@@ -66,6 +66,7 @@ if command -v unsquashfs >/dev/null && [ -f "$TMP/fs.squashfs" ]; then
   fi
   grep -q 'squashfs-root/usr/lib/python3/dist-packages/PySide6' "$TMP/fs.txt" && ok "PySide6 installed" || bad "PySide6 missing"
   grep -qE 'squashfs-root/opt/nyxor/piper/voices/fa/.*\.onnx$' "$TMP/fs.txt" && ok "Persian Piper voice present" || echo "  [ -- ] no Persian Piper voice (espeak-ng used for Persian)"
+  grep -qE 'squashfs-root/usr/(local/)?bin/sherlock$' "$TMP/fs.txt" && ok "Sherlock (OSINT) installed" || echo "  [ -- ] Sherlock not installed (pip tool; optional)"
 else
   bad "unsquashfs missing or squashfs not extracted"
 fi
