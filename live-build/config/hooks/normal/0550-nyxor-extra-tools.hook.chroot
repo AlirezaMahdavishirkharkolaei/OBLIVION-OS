@@ -3,8 +3,10 @@
 set -e
 
 # Sherlock (username OSINT across social networks) is not in Debian; install from PyPI.
-python3 -m pip install --break-system-packages --root-user-action=ignore --no-input sherlock-project \
-  || echo "WARNING: sherlock install failed (continuing without it)"
+for pkg in sherlock-project theHarvester enum4linux-ng; do
+  python3 -m pip install --break-system-packages --root-user-action=ignore --no-input "$pkg" \
+    || echo "WARNING: pip install $pkg failed (continuing without it)"
+done
 
 # Make sure the devices normal distros expose are actually managed at boot.
 for svc in NetworkManager bluetooth; do
