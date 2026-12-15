@@ -104,6 +104,10 @@ if [ "$MODE" = "--boot" ]; then
     else bad "no automatic login seen in the journal"; fi
     if grep -q 'nyxor-session' "$log"; then ok "NYXOR Command Center session started"
     else bad "NYXOR session start not seen in the journal"; fi
+    # Networking must come up automatically (QEMU user-net hands out 10.0.2.x via DHCP).
+    if grep -qiE 'dhcp4.*(bound|lease|address 10\.0\.2)|policy: set .* as default|activated.*connection' "$log"; then
+      ok "network came up automatically (DHCP lease)"
+    else echo "  [ -- ] no automatic network lease seen in the boot log (check NetworkManager)"; fi
   else bad "did not reach SDDM within ${timeout_s}s (serial log tail below)"; tail -20 "$log" 2>/dev/null; fi
   cp "$log" "${SERIAL_LOG:-nyxor-boot-serial.log}" 2>/dev/null || true
 fi

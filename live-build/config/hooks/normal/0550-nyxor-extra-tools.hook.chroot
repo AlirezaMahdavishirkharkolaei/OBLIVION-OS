@@ -15,12 +15,12 @@ for svc in NetworkManager bluetooth; do
   fi
 done
 
-# Let NetworkManager manage every interface in the live session (no /e/n/interfaces).
+# Let NetworkManager manage every interface so Wi-Fi and wired both work out of
+# the box (auto-connect + DHCP on wired is NetworkManager's default; we only make
+# sure nothing is left unmanaged). Do NOT set no-auto-default, which would stop
+# wired devices from getting a default route.
 mkdir -p /etc/NetworkManager/conf.d
 cat > /etc/NetworkManager/conf.d/10-nyxor-manage-all.conf <<'NM'
-[main]
-# Manage all devices so Wi-Fi and wired both work out of the box on the live USB.
-no-auto-default=*
 [keyfile]
 unmanaged-devices=none
 NM
